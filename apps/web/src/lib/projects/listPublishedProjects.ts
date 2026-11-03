@@ -117,11 +117,29 @@ export const FALLBACK_CLIENT_PROJECTS: readonly PublicProject[] = [
     status: 'Running',
   },
   {
-    id: 'nicotine-models',
-    slug: 'nicotine-models',
-    title: 'Nicotine harm-reduction models',
+    id: 'nicotine',
+    slug: 'nicotine',
+    title: 'Nicotine',
     summary:
-      'Rodent models of nicotine exposure, in which candidate products are tested for harm-reduction potential.',
+      'Rodent models of nicotine exposure, in which candidate products are evaluated for their neuroprotective and behavioural effects.',
+    category: 'Preclinical Studies',
+    status: 'Running',
+  },
+  {
+    id: 'synthetic-compounds-in-neuroscience',
+    slug: 'synthetic-compounds-in-neuroscience',
+    title: 'Synthetic compounds in neuroscience',
+    summary:
+      'Newly synthesised compounds, and compounds modified from a base compound, screened for activity in neurological and behavioural models.',
+    category: 'Preclinical Studies',
+    status: 'Running',
+  },
+  {
+    id: 'gut-induced-depression',
+    slug: 'gut-induced-depression',
+    title: 'Gut-induced depression',
+    summary:
+      'Models in which disturbance of the gut microbiota produces depression-like behaviour, used to study the gut-brain axis and to test interventions.',
     category: 'Preclinical Studies',
     status: 'Running',
   },
@@ -137,7 +155,7 @@ export const FALLBACK_CLIENT_PROJECTS: readonly PublicProject[] = [
   {
     id: 'in-silico-target-identification',
     slug: 'in-silico-target-identification',
-    title: 'In silico target identification',
+    title: 'In silico target studies',
     summary:
       'Molecular docking and molecular dynamics simulation of natural compounds against targets in metabolic disease and neurodegeneration.',
     category: 'Preclinical Studies',
@@ -155,8 +173,9 @@ export const FALLBACK_CLIENT_PROJECTS: readonly PublicProject[] = [
   {
     id: 'mother-infant-gut-microbiome-transmission',
     slug: 'mother-infant-gut-microbiome-transmission',
-    title: 'Mother-infant gut microbiome transmission',
-    summary: 'Metagenomic analysis of microbial transfer during vaginal and caesarean delivery.',
+    title: 'Mother and infant gut microbiome',
+    summary:
+      'Species-level profiling of a longitudinal mother-infant cohort, published in a peer-reviewed nutrition journal.',
     category: 'Biomedical Data Analysis',
     status: 'Completed',
   },
@@ -165,7 +184,7 @@ export const FALLBACK_CLIENT_PROJECTS: readonly PublicProject[] = [
     slug: 'oral-microbiome-of-pre-school-children',
     title: 'Oral microbiome of pre-school children',
     summary:
-      'Metagenomic profiling of the oral microbiome in relation to dental caries and nutritional status.',
+      'A 16S rRNA amplicon study of the salivary microbiome of Pakistani pre-school children, including a comparison of stunted and normal-weight children.',
     category: 'Biomedical Data Analysis',
     status: 'Completed',
   },

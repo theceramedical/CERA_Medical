@@ -11,9 +11,9 @@ export const revalidate = 30;
 
 export function generateMetadata(): Metadata {
   return pageMetadata({
-    title: 'Research & Wellness Products',
+    title: 'Research Products',
     description:
-      'Explore CERA Medical natural wellness formulations alongside validated laboratory research reagents, assay kits, and preclinical rodent preparations.',
+      'Research-use reagents, kits and cell preparations. All products are for research use only and are priced on enquiry.',
     path: '/products',
   });
 }

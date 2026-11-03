@@ -9,44 +9,41 @@ export interface ServiceHeroContent {
 
 const DEFAULTS: Record<string, ServiceHeroContent> = {
   'preclinical-studies': {
-    eyebrow: 'Research service line · ethical scoping validated',
+    eyebrow: 'Preclinical Studies',
     badges: [
       'Institutional animal ethics approval required',
-      'BSL-2 validated',
-      'Rigorous quality directives',
-      'GLP aligned',
+      'Research services, not clinical care',
     ],
     noticeTitle: 'Research notice and scope',
     noticeBody:
       'These are research services, not clinical care. We establish whether a candidate treatment is safe and effective before it reaches human trials.',
   },
   'molecular-research': {
-    eyebrow: 'Laboratory service line · validated assays',
+    eyebrow: 'Molecular Research',
     badges: [
-      'Coded human samples only',
-      'Documented chain of custody',
-      'Method validation on request',
+      'Human samples supplied without direct identifiers',
+      'Ethical approval and donor consent required',
     ],
     noticeTitle: 'Research samples',
     noticeBody:
       'Human-derived samples must be coded and supplied without direct identifiers, with ethical approval and donor consent in place.',
   },
   'metagenomic-data-analysis': {
-    eyebrow: 'Bioinformatics service line · sequencing workflows',
+    eyebrow: 'Biomedical Data Analysis',
     badges: ['De-identified metadata', 'Reproducible pipeline documentation', 'QC at every stage'],
     noticeTitle: 'Data handling',
     noticeBody:
       'Human genetic reads from human samples are removed during quality control and are not analysed for any other purpose.',
   },
   'biomedical-omics-data-analysis': {
-    eyebrow: 'Computational service line · clinical and omics data',
+    eyebrow: 'Biomedical Data Analysis',
     badges: ['De-identified by default', 'Validation plan in scope', 'Traceable parameters'],
     noticeTitle: 'Regulated data',
     noticeBody:
       'Supply de-identified data unless a data-sharing agreement has been agreed before transfer.',
   },
   'evidence-synthesis-technical-reports': {
-    eyebrow: 'Evidence service line · decision-ready reporting',
+    eyebrow: 'Biomedical Data Analysis',
     badges: ['PRISMA-aligned workflows', 'GRADE where applicable', 'Client-owned outputs'],
     noticeTitle: 'Programme and survey data',
     noticeBody:

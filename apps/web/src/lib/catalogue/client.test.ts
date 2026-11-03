@@ -43,15 +43,15 @@ describe('product catalogue client runtime selection', () => {
 
   it('uses D1 on Workers for list and detail without requesting the legacy API', async () => {
     getDatabase.mockResolvedValue(
-      database([{ sku: 'CERA-WELL-01', price_minor: 60_000, enabled: 0 }]),
+      database([{ sku: 'CR-MOL-1021', price_minor: 60_000, enabled: 0 }]),
     );
     isWorker.mockResolvedValue(true);
 
     const list = await listPublicProducts();
-    const detail = await getPublicProduct('CERA-WELL-01');
+    const detail = await getPublicProduct('CR-MOL-1021');
 
     expect(list.degraded).toBe(false);
-    expect(list.items.find((item) => item.sku === 'CERA-WELL-01')?.checkoutEnabled).toBe(false);
+    expect(list.items.find((item) => item.sku === 'CR-MOL-1021')?.checkoutEnabled).toBe(false);
     expect(detail?.checkoutEnabled).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -60,7 +60,7 @@ describe('product catalogue client runtime selection', () => {
     isWorker.mockResolvedValue(true);
 
     const list = await listPublicProducts();
-    const detail = await getPublicProduct('CERA-WELL-01');
+    const detail = await getPublicProduct('CR-MOL-1021');
 
     expect(list.degraded).toBe(true);
     expect(list.items.every((item) => item.checkoutEnabled === false)).toBe(true);

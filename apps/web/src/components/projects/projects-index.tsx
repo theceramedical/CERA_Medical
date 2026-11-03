@@ -52,7 +52,7 @@ function ProjectCard({ project }: { readonly project: PublicProject }) {
                 : 'border border-accent/30 bg-teal-50 text-accent'
             }`}
           >
-            {project.status === 'Running' ? 'Active Study' : 'Completed Cohort'}
+            {project.status}
           </span>
 
           {isMouseModel ? (
@@ -114,10 +114,7 @@ function ProjectGroup({
   readonly status: ProjectStatus;
   readonly projects: readonly PublicProject[];
 }) {
-  const heading =
-    status === 'Running'
-      ? 'Active In Vivo & Laboratory Studies'
-      : 'Completed Cohorts & Metagenomic Projects';
+  const heading = status === 'Running' ? 'Running projects' : 'Completed projects';
   const id = status.toLowerCase();
 
   return (
@@ -152,43 +149,38 @@ export function ProjectsIndex({ projects }: { readonly projects: readonly Public
 
   return (
     <>
-      <header className="border-b border-border bg-gradient-to-b from-surface-tint via-surface to-surface-tint-2">
-        <div className="mx-auto max-w-site px-4 py-8 sm:px-6 sm:py-12 md:px-10 lg:py-16">
-          <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl sm:rounded-full border border-primary/25 bg-surface px-3.5 py-1 text-caption font-semibold text-heading shadow-xs">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary">
-              <LabMouseIcon size={13} />
-            </span>
-            <span className="text-primary font-bold">Haripur Animal House Vivarium</span>
-            <span className="text-muted">•</span>
-            <span className="text-accent font-semibold">
-              {runningCount} Active Animal & Lab Studies
-            </span>
-          </div>
-
-          <Heading level={1} size="h1" className="mt-3">
-            Our Research Projects
+      <header className="relative isolate overflow-hidden border-b border-border bg-gradient-to-br from-surface-tint via-surface to-surface">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full border border-primary/10 sm:size-[26rem]"
+        />
+        <div className="mx-auto max-w-site px-4 py-10 sm:px-6 sm:py-14 md:px-10 lg:py-20">
+          <p className="mb-4 border-s-2 border-accent ps-3 text-caption font-semibold uppercase tracking-[0.16em] text-accent">
+            Research portfolio
+          </p>
+          <Heading level={1} size="display-1" className="max-w-4xl text-balance tracking-tight">
+            Our Projects
           </Heading>
 
-          <Text size="body-lg" tone="muted" measure className="mt-4 max-w-3xl leading-relaxed">
-            A selection of the in vivo disease models, behavioral phenotyping studies, and
-            metagenomic cohort analyses running or completed by CERA Medical. All animal protocols
-            are governed by Institutional Animal Ethics Committee (IAEC) review.
+          <Text size="body-lg" tone="muted" measure className="mt-5 max-w-3xl leading-relaxed">
+            A selection of the studies running in our laboratories and the analyses we have
+            completed. Client data are never shown on this page.
           </Text>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#running"
               className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-heading no-underline transition-colors hover:border-primary hover:text-primary"
             >
               <LabMouseIcon size={14} className="text-primary" />
-              Active Studies ({runningCount})
+              Running projects ({runningCount})
             </a>
             <a
               href="#completed"
               className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-heading no-underline transition-colors hover:border-accent hover:text-accent"
             >
               <CheckCircle2 size={14} className="text-accent" />
-              Completed Cohorts ({completedCount})
+              Completed projects ({completedCount})
             </a>
           </div>
         </div>

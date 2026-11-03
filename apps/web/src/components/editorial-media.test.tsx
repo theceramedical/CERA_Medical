@@ -7,7 +7,7 @@ import { CmsContentPage } from './cms-content-page.tsx';
 import { ContentGallery } from './content-gallery.tsx';
 
 describe('CMS editorial media rendering', () => {
-  it('renders the CMS body, team photo, biography and profile link on a page', () => {
+  it('renders the approved team instead of stale CMS team entries', () => {
     const document = mapCmsDocument('page', {
       id: 1,
       slug: 'about',
@@ -27,10 +27,10 @@ describe('CMS editorial media rendering', () => {
     });
     const html = renderToStaticMarkup(<CmsContentPage document={document} />);
     expect(html).toContain('Our laboratory');
-    expect(html).toContain('Our people');
-    expect(html).toContain('Studies microbiomes.');
-    expect(html).toContain('https://media.example/portrait.jpg');
-    expect(html).toContain('https://orcid.org/0000-0000-0000-0000');
+    expect(html).toContain('Our team');
+    expect(html).toContain('Dr. Muhammad Imran Khan');
+    expect(html).not.toContain('QA Researcher');
+    expect(html).not.toContain('https://media.example/portrait.jpg');
     expect(html).toContain('Laboratory');
   });
 

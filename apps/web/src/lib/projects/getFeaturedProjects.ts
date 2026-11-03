@@ -100,7 +100,7 @@ export const FALLBACK_FEATURED_PROJECTS: readonly FeaturedProjectCard[] = [
     id: 'infant-gut-microbiome-development',
     title: 'Infant gut microbiome development',
     summary:
-      'A longitudinal study tracking microbiome maturation from birth through the first year of life in a Pakistani cohort.',
+      'A longitudinal shotgun metagenomic study of infants in a population-based birth cohort in Pakistan, sampled from birth to twelve months and analysed by both genome-resolved and read-based routes, with a data descriptor manuscript and deposition of the raw reads in NCBI SRA.',
     href: '/projects#infant-gut-microbiome-development',
     category: 'Biomedical Data Analysis',
     status: 'Completed',
@@ -109,7 +109,7 @@ export const FALLBACK_FEATURED_PROJECTS: readonly FeaturedProjectCard[] = [
     id: 'natural-products-in-glioblastoma',
     title: 'Natural products in glioblastoma',
     summary:
-      'In vitro and in silico evaluation of bioactive plant extracts against human glioblastoma multiforme cell lines.',
+      'Natural products tested against glioblastoma cell lines for their effect on cell viability and proliferation.',
     href: '/projects#natural-products-in-glioblastoma',
     category: 'Preclinical Studies',
     status: 'Running',

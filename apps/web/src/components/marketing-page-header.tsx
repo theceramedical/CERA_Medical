@@ -41,24 +41,31 @@ export function MarketingPageHeader({
           </div>
         </nav>
       ) : null}
-      <div className="border-b border-border bg-linear-to-b from-surface-tint to-surface">
-        <div className="mx-auto min-w-0 max-w-site px-4 py-8 sm:px-6 sm:py-10 md:px-10 lg:py-14">
+      <div className="relative isolate overflow-hidden border-b border-border bg-linear-to-br from-surface-tint via-surface to-surface">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full border border-primary/10 sm:size-[26rem]"
+        />
+        <div className="mx-auto min-w-0 max-w-site px-4 py-10 sm:px-6 sm:py-14 md:px-10 lg:py-20">
           {children}
           {eyebrow ? (
             <Text
               as="p"
               size="eyebrow"
-              tone="muted"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1"
+              className="inline-flex items-center gap-2 border-s-2 border-accent ps-3 font-semibold uppercase tracking-[0.16em] text-accent"
             >
               {eyebrow}
             </Text>
           ) : null}
-          <Heading level={1} size="h1" className={eyebrow ? 'mt-4' : undefined}>
+          <Heading
+            level={1}
+            size="h1"
+            className={`max-w-4xl text-balance tracking-tight ${eyebrow ? 'mt-4' : ''}`}
+          >
             {title}
           </Heading>
           {lede ? (
-            <Text size="body-lg" tone="muted" measure className="mt-4">
+            <Text size="body-lg" tone="muted" measure className="mt-5 max-w-3xl leading-relaxed">
               {lede}
             </Text>
           ) : null}

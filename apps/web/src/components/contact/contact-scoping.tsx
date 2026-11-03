@@ -10,7 +10,7 @@ const CONTACT_SERVICES = [
   { slug: 'preclinical-studies', title: 'Preclinical Studies' },
   { slug: 'molecular-research', title: 'Molecular Research' },
   { slug: 'biomedical-data-analysis', title: 'Biomedical Data Analysis' },
-  { slug: 'other-enquiry', title: 'Product enquiry' },
+  { slug: 'product-enquiry', title: 'Product enquiry' },
   { slug: 'research-collaboration', title: 'Research collaboration' },
   { slug: 'other-enquiry', title: 'Other enquiry' },
 ] as const;

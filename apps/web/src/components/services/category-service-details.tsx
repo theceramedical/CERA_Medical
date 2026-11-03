@@ -1,5 +1,5 @@
 import { Heading, Text } from '@cera/ui/typography';
-import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 import type { ContentDocument } from '@cera/contracts';
 
@@ -301,34 +301,34 @@ export function CategoryServiceDetails({
 }) {
   const page = pageContent(slug, document);
   if (!page) return null;
-  const isPreclinical = slug === 'preclinical-studies';
 
   return (
     <>
-      <header className="border-b border-border bg-gradient-to-b from-surface-tint via-surface to-surface-tint-2">
-        <div className="mx-auto max-w-site px-4 py-8 sm:px-6 sm:py-12 md:px-10 lg:py-16">
-          <AppLink href="/services" className="text-body-sm font-semibold text-primary">
-            ← All Research Divisions
+      <header className="relative isolate overflow-hidden border-b border-border bg-gradient-to-br from-surface-tint via-surface to-surface">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full border border-primary/10 sm:size-[26rem]"
+        />
+        <div className="mx-auto max-w-site px-4 py-10 sm:px-6 sm:py-14 md:px-10 lg:py-20">
+          <AppLink
+            href="/services"
+            className="inline-flex min-h-11 items-center text-body-sm font-semibold text-primary"
+          >
+            ← All services
           </AppLink>
 
-          {isPreclinical ? (
-            <div className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl sm:rounded-full border border-primary/25 bg-surface px-3.5 py-1 text-caption font-semibold text-heading shadow-xs">
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary">
-                <LabMouseIcon size={13} />
-              </span>
-              <span className="text-primary font-bold">SPF Animal Vivarium</span>
-              <span className="text-muted">•</span>
-              <span className="text-accent font-semibold">Mus musculus Disease Models</span>
-              <span className="text-muted">•</span>
-              <span className="text-muted">IAEC Ethical Review</span>
-            </div>
-          ) : null}
-
-          <Heading level={1} size="h1" className="mt-3 max-w-3xl">
+          <p className="mt-5 border-s-2 border-accent ps-3 text-caption font-semibold uppercase tracking-[0.16em] text-accent">
+            Research services
+          </p>
+          <Heading
+            level={1}
+            size="display-1"
+            className="mt-3 max-w-4xl text-balance tracking-tight"
+          >
             {page.title}
           </Heading>
 
-          <Text size="body-lg" tone="muted" measure className="mt-4 max-w-3xl leading-relaxed">
+          <Text size="body-lg" tone="muted" measure className="mt-5 max-w-3xl leading-relaxed">
             {page.intro}
           </Text>
 
@@ -359,56 +359,13 @@ export function CategoryServiceDetails({
             <ServiceSection key={section.anchor} section={section} />
           ))}
 
-          {isPreclinical ? (
-            <div className="rounded-2xl border border-primary/25 bg-surface-tint p-4 sm:p-8">
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface text-primary shadow-xs">
-                  <LabMouseIcon size={22} />
-                </span>
-                <div>
-                  <div className="font-bold text-heading text-lg">
-                    Current In Vivo Research Cohorts & Studies
-                  </div>
-                  <div className="text-caption text-muted">
-                    Explore active mouse models of addiction, stress, and natural product
-                    neuroprotection
-                  </div>
-                </div>
-              </div>
-              <div className="mt-5">
-                <AppButtonLink
-                  href="/projects"
-                  variant="primary"
-                  className="w-full sm:w-auto justify-center"
-                  iconStart={<LabMouseIcon size={15} />}
-                  iconEnd={<ArrowRight size={16} aria-hidden="true" />}
-                >
-                  View Active Animal House Projects
-                </AppButtonLink>
-              </div>
-            </div>
-          ) : null}
-
-          {/* Canonical 5-stage methodology callout */}
-          <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-2xs">
-            <div className="flex items-center gap-2 text-eyebrow font-semibold tracking-wider text-accent uppercase">
-              <Sparkles size={16} />
-              Quality & Ethical Rigor
-            </div>
-            <Heading level={2} size="h3" className="mt-2">
-              Our 5-Stage Scientific Methodology
-            </Heading>
-            <Text tone="muted" className="mt-3 leading-relaxed">
-              Every project starts with a written scope and protocol and ends with documented
-              results and revision rounds. Animal studies begin only after Institutional Animal
-              Ethics Committee (IAEC) protocol review.
-            </Text>
-            <div className="mt-4">
-              <AppLink href="/methodology" className="inline-flex font-semibold text-primary">
-                Explore our 5-Stage Methodology →
-              </AppLink>
-            </div>
-          </section>
+          <p className="text-body-sm text-muted">
+            Every project starts with a written scope and protocol and ends with documented results
+            and revision rounds. See how we work.{' '}
+            <AppLink href="/methodology" className="font-semibold text-primary">
+              Methodology
+            </AppLink>
+          </p>
 
           {/* Enquiry Action Band */}
           <section className="rounded-2xl border border-primary/20 bg-gradient-to-r from-surface to-surface-tint p-6 sm:p-8 shadow-card">
@@ -420,8 +377,8 @@ export function CategoryServiceDetails({
               Ready to scope your {page.title.toLowerCase()} study?
             </Heading>
             <Text tone="muted" className="mt-3 max-w-2xl leading-relaxed">
-              Tell us about your candidate compounds, cell lines, or dataset specifications. Our
-              study directors reply within three working days with a detailed protocol scope.
+              Tell us about your candidate compounds, cell lines, samples or data. We reply within
+              three working days.
             </Text>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <AppButtonLink

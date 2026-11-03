@@ -15,6 +15,7 @@ const SERVICE_IDS = new Set([
   'preclinical-studies',
   'molecular-research',
   'biomedical-data-analysis',
+  'product-enquiry',
   'other-enquiry',
   'research-collaboration',
 ]);
@@ -40,7 +41,7 @@ export default async function ContactPage({
         ...(service && SERVICE_IDS.has(service)
           ? { defaultServiceId: service }
           : product
-            ? { defaultServiceId: 'other-enquiry' }
+            ? { defaultServiceId: 'product-enquiry' }
             : {}),
         ...(product ? { defaultMessage: `Product enquiry for product SKU ${product}.` } : {}),
       }}

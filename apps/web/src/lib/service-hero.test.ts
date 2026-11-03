@@ -5,7 +5,7 @@ import { serviceHeroFromLayout } from './service-hero.ts';
 describe('serviceHeroFromLayout', () => {
   it('uses laboratory collection defaults for new slugs without a hero block', () => {
     const hero = serviceHeroFromLayout('university-of-swabi', [], 'laboratory-research');
-    expect(hero.eyebrow).toContain('Laboratory service line');
+    expect(hero.eyebrow).toBe('Molecular Research');
     expect(hero.badges.length).toBeGreaterThan(0);
     expect(hero.noticeTitle).toBe('Research samples');
   });
@@ -16,6 +16,6 @@ describe('serviceHeroFromLayout', () => {
       [{ blockType: 'serviceHero', badges: [] }],
       'laboratory-research',
     );
-    expect(hero.eyebrow).toContain('Laboratory service line');
+    expect(hero.eyebrow).toBe('Molecular Research');
   });
 });

@@ -79,6 +79,28 @@ function cmsMediaApiPattern(): {
 const nextConfig: NextConfig = {
   output: 'standalone',
 
+  async redirects() {
+    return [
+      { source: '/articles/:path*', destination: '/projects', statusCode: 301 },
+      { source: '/enquiry', destination: '/contact#contact-form', statusCode: 301 },
+      {
+        source: '/services/metagenomic-data-analysis',
+        destination: '/services/biomedical-data-analysis#metagenomics-and-microbiome-analysis',
+        statusCode: 301,
+      },
+      {
+        source: '/services/biomedical-omics-data-analysis',
+        destination: '/services/biomedical-data-analysis#omics-and-genomic-data-analysis',
+        statusCode: 301,
+      },
+      {
+        source: '/services/evidence-synthesis-technical-reports',
+        destination: '/services/biomedical-data-analysis#evidence-synthesis-and-technical-reports',
+        statusCode: 301,
+      },
+    ];
+  },
+
   // `manifest.ts` and `/dev/design` read `packages/ui/src/styles/theme.css` at runtime.
   outputFileTracingRoot: monorepoRoot,
   outputFileTracingIncludes: {

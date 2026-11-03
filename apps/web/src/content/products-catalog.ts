@@ -1,4 +1,4 @@
-export type ProductCategory = 'catalogue' | 'wellness' | 'reagents' | 'preclinical';
+export type ProductCategory = 'catalogue' | 'reagents' | 'preclinical';
 
 export interface CatalogProduct {
   readonly sku: string;
@@ -24,105 +24,11 @@ export interface CatalogProduct {
 
 export const PRODUCT_CATEGORIES: readonly { id: 'all' | ProductCategory; label: string }[] = [
   { id: 'all', label: 'All Products' },
-  { id: 'wellness', label: 'Natural Wellness Range' },
   { id: 'reagents', label: 'Laboratory Reagents & Kits' },
   { id: 'preclinical', label: 'Preclinical & Animal Research' },
 ];
 
 export const VERIFIED_PORTFOLIO_PRODUCTS: readonly CatalogProduct[] = [
-  {
-    sku: 'CERA-WELL-01',
-    category: 'wellness',
-    categoryLabel: 'Natural Wellness Range',
-    title: 'Mosscent: Plant-Based Mosquito Repellent',
-    description:
-      'Plant-based, DEET-free repellent engineered for long-lasting protection with a gentle herbal aroma. Formulated with soothing botanical extracts in a smooth spray matrix. Gentle on skin and family-safe (ages 3+).',
-    specs: [
-      'Plant-based & 100% DEET-Free',
-      'Smooth Xanthan Gum Spray Matrix',
-      '7-8 Hour Outdoor Protection',
-      'Gentle & Family-Safe (Ages 3+)',
-    ],
-    packLabel: '100ml Spray Bottle',
-    price: 'PKR 600',
-    listPriceMinor: 60000,
-    checkoutEnabled: true,
-    inStock: true,
-    fulfillment: 'physical',
-    ingredients: [
-      'Natural aromatic plant extracts',
-      'Xanthan gum spray matrix',
-      'Botanical herbal essences',
-    ],
-    keyBenefits: [
-      'Repels mosquitoes & biting insects',
-      'Zero synthetic DEET or harsh chemicals',
-      'Lightweight, pleasant herbal scent for outdoor & home use',
-    ],
-    directions:
-      'Apply evenly to exposed skin and clothing before going outdoors. Reapply every 7-8 hours or as needed.',
-  },
-  {
-    sku: 'CERA-WELL-02',
-    category: 'wellness',
-    categoryLabel: 'Natural Wellness Range',
-    title: 'Activ-P: Fast-Absorbing Pain-Relief Botanical Oil',
-    description:
-      'Fast-absorbing topical therapeutic oil crafted to comfort sore muscles, occupational strain, and stiff joints. The warming-cooling botanical blend supports microcirculation with massage and leaves zero sticky residue.',
-    specs: [
-      'Clove (Laung) & Ginger Essential Oil',
-      'Cold-Pressed Virgin Olive Oil Base',
-      'Effective for Occupational Strain & Spasms',
-      'Rapid Cutaneous Absorption, Non-Sticky',
-    ],
-    packLabel: '60ml Dropper Bottle',
-    price: 'PKR 1,400',
-    listPriceMinor: 140000,
-    checkoutEnabled: true,
-    inStock: true,
-    fulfillment: 'physical',
-    ingredients: [
-      'Clove (laung) extract',
-      'Ginger oil',
-      'Virgin olive oil',
-      'Botanical therapeutic extracts',
-    ],
-    keyBenefits: [
-      'Soothes muscular tension & joint stiffness',
-      'Relief for occupational pain and associated spasms',
-      'Supports healthy circulation through targeted massage',
-    ],
-    directions:
-      'Massage a few drops onto affected area (neck, knees, back, shoulders) 2-3 times daily until fully absorbed.',
-  },
-  {
-    sku: 'CERA-WELL-03',
-    category: 'wellness',
-    categoryLabel: 'Natural Wellness Range',
-    title: 'Zest: Inhalable Herbal Sinus & Nasal Relief Vapor',
-    description:
-      'Non-drowsy aromatic inhalable vapor delivering quick relief to help clear nasal stuffiness, sinus pressure, and seasonal airway congestion within minutes. Non-oral, pocket-friendly aromatic relief.',
-    specs: [
-      'Pure Menthol & Thyme Extract',
-      'Refreshing Eucalyptus Essential Oil',
-      'Green Tea Extract Antioxidant Aroma',
-      'Non-Drowsy Daytime & Nighttime Formula',
-    ],
-    packLabel: 'Pocket Inhaler',
-    price: 'PKR 200',
-    listPriceMinor: 20000,
-    checkoutEnabled: true,
-    inStock: true,
-    fulfillment: 'physical',
-    ingredients: ['Menthol', 'Thyme extract', 'Eucalyptus oil', 'Green tea extract aroma'],
-    keyBenefits: [
-      'Clears nasal congestion within minutes',
-      'Eases sinus pressure & tension headaches',
-      'Compact, non-drowsy aromatherapy on the go',
-    ],
-    directions:
-      'Open cap and inhale vapors deeply through each nostril as needed. Non-oral; for external inhalation only.',
-  },
   {
     sku: 'CR-MOL-1021',
     category: 'reagents',

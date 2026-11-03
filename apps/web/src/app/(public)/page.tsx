@@ -153,11 +153,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const origin = siteUrl().origin;
-  const [document, projects, products] = await Promise.all([
-    getCurrentDocument('page', 'home'),
-    getFeaturedProjects(3),
-    listPublicProducts(),
-  ]);
+  const [projects, products] = await Promise.all([getFeaturedProjects(3), listPublicProducts()]);
 
   const apiItems = products.items;
   const knownSkus = new Set(apiItems.map((p) => p.sku.toLowerCase()));
@@ -191,7 +187,7 @@ export default async function HomePage() {
       <HomeLandingPage
         projects={projects}
         products={mergedProducts.slice(0, 3)}
-        copy={homeCopyFromDocument(document)}
+        copy={homeCopyFromDocument(null)}
       />
     </>
   );
