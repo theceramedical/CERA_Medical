@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+
+test.use({ video: 'off' });
+
+test('research services can be explored with mouse and keyboard', async ({ page }) => {
+  await page.goto('/');
+  const services = page.locator('section[aria-labelledby="services-heading"]');
+  const tabs = services.getByRole('tab');
+  await expect(tabs).toHaveCount(3);
+  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await tabs.nth(1).click();
+  const panel = services.getByRole('tabpanel');
+  await expect(panel.getByRole('heading', { name: 'Molecular Research' })).toBeVisible();
+  await expect(panel.getByRole('link', { name: 'PCR and RT-qPCR' })).toBeVisible();
+  await tabs.nth(1).press('ArrowRight');
+  await expect(tabs.nth(2)).toBeFocused();
+  await expect(panel.getByRole('heading', { name: 'Biomedical Data Analysis' })).toBeVisible();
+  await tabs.nth(2).press('Home');
+  await expect(tabs.nth(0)).toBeFocused();
+  await expect(panel.getByRole('heading', { name: 'Preclinical Studies' })).toBeVisible();
+  await tabs.nth(0).press('End');
+  await expect(tabs.nth(2)).toBeFocused();
+  await tabs.nth(2).press('ArrowRight');
+  await expect(tabs.nth(0)).toBeFocused();
+});
+
+test('mobile service selection and section shortcuts remain usable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const shortcuts = page.getByRole('navigation', { name: 'Explore this page' });
+  await shortcuts.getByRole('link', { name: 'Services', exact: true }).click();
+  await expect(page).toHaveURL(/#services-heading$/);
+  const services = page.locator('section[aria-labelledby="services-heading"]');
+  await services.getByRole('tab', { name: /Biomedical Data Analysis/ }).click();
+  await expect(
+    services.getByRole('tabpanel').getByRole('link', { name: 'Metagenomics', exact: true }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
