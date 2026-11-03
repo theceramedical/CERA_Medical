@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('server-only', () => ({}));
+
 const { getPublicProduct } = vi.hoisted(() => ({ getPublicProduct: vi.fn() }));
 vi.mock('./catalogue/client.ts', () => ({ getPublicProduct }));
 
@@ -18,7 +20,11 @@ describe('product detail resolution', () => {
   it('uses a published API record even for a former static SKU', async () => {
     const product = { sku: 'CR-CEL-8402', title: 'Published admin title' };
     getPublicProduct.mockResolvedValue(product);
-    expect(await resolveProductDetail('CR-CEL-8402')).toEqual({ kind: 'catalogue', product });
+    expect(await resolveProductDetail('CR-CEL-8402')).toEqual({
+      kind: 'catalogue',
+      product,
+      catalog: null,
+    });
   });
 
   it('never allows portfolio fallback content to enable checkout without a runtime product', () => {

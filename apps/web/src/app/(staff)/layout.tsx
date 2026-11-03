@@ -1,6 +1,6 @@
 import { SkipLink } from '@cera/ui/skip-link';
 import { Text } from '@cera/ui/typography';
-import { ClipboardList, LogOut, Package, Truck } from 'lucide-react';
+import { ClipboardList, FlaskConical, LogOut, Package, Truck } from 'lucide-react';
 
 import { AppLink } from '../../components/link.tsx';
 import { SiteWordmark } from '../../components/site-wordmark.tsx';
@@ -43,22 +43,28 @@ export default function StaffLayout({ children }: { readonly children: ReactNode
 
           <nav className="flex items-center gap-1 sm:gap-2">
             <AppLink
-              href="/staff/orders"
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading"
+              href="/staff/products"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading sm:px-3"
             >
-              <Package size={14} /> Orders & Dispatch
+              <FlaskConical size={14} /> <span className="hidden md:inline">Products</span>
+            </AppLink>
+            <AppLink
+              href="/staff/orders"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading sm:px-3"
+            >
+              <Package size={14} /> <span className="hidden md:inline">Orders &amp; Dispatch</span>
             </AppLink>
             <AppLink
               href="/staff"
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading sm:px-3"
             >
-              <ClipboardList size={14} /> Enquiry CRM
+              <ClipboardList size={14} /> <span className="hidden md:inline">Enquiry CRM</span>
             </AppLink>
             <AppLink
               href="/staff/deliveries"
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading sm:px-3"
             >
-              <Truck size={14} /> Deliveries
+              <Truck size={14} /> <span className="hidden md:inline">Deliveries</span>
             </AppLink>
           </nav>
 

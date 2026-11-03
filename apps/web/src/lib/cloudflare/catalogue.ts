@@ -1,68 +1,48 @@
 import type { PublicProduct } from '@cera/contracts/projections';
 
-import { VERIFIED_PORTFOLIO_PRODUCTS } from '../../content/products-catalog.ts';
-import { formatCartMoney } from '../cart-money.ts';
+import {
+  codeCatalogueProducts,
+  getPublishedCatalogProduct,
+  publishedCatalogProducts,
+} from '../catalogue/catalogue-store.ts';
 
 import type { D1Database } from './runtime.ts';
+import type { CatalogProduct } from '../../content/products-catalog.ts';
 
-interface CommerceProductRow {
-  readonly sku: string;
-  readonly price_minor: number;
-  readonly enabled: number;
-}
-
-function publicProduct(
-  sku: string,
-  row: CommerceProductRow | undefined,
-  checkoutGateEnabled: boolean,
-): PublicProduct {
-  const product = VERIFIED_PORTFOLIO_PRODUCTS.find(
-    (candidate) => candidate.sku.toLowerCase() === sku.toLowerCase(),
-  );
-
-  if (!product) {
-    throw new Error(`Unknown static catalogue SKU: ${sku}`);
-  }
-
-  const priceMinor = row?.price_minor ?? null;
+/**
+ * The public projection is the contract `apps/api` also serves. Editorial copy,
+ * price and availability come from D1; the projection only adds the fields the
+ * API contract requires.
+ */
+function publicProduct(product: CatalogProduct): PublicProduct {
   return {
     sku: product.sku,
     title: product.title,
     summary: product.description,
     description: product.description,
-    displayPrice: priceMinor === null ? null : formatCartMoney(priceMinor, 'PKR'),
-    availabilityText: null,
-    listPriceMinor: priceMinor,
-    checkoutEnabled: row?.enabled === 1 && checkoutGateEnabled,
+    displayPrice: product.listPriceMinor === null ? null : (product.price ?? null),
+    availabilityText:
+      product.inStock === true
+        ? 'In stock'
+        : product.inStock === false
+          ? 'Out of stock'
+          : 'Price and availability on enquiry',
+    listPriceMinor: product.listPriceMinor,
+    checkoutEnabled: product.checkoutEnabled === true,
     enquiryEnabled: true,
+    // R2 media is served same-origin; the contract asks for an absolute URL and the
+    // display layer reads `imageUrl` from the catalogue product instead.
     imageUrl: null,
   };
 }
 
-async function readProductRows(
-  db: D1Database,
-  skus: readonly string[],
-): Promise<ReadonlyMap<string, CommerceProductRow>> {
-  if (skus.length === 0) return new Map();
-  const placeholders = skus.map(() => '?').join(', ');
-  const result = await db
-    .prepare(
-      `SELECT sku, price_minor, enabled FROM commerce_products WHERE sku IN (${placeholders})`,
-    )
-    .bind(...skus)
-    .all<CommerceProductRow>();
-
-  return new Map((result.results ?? []).map((row) => [row.sku.toLowerCase(), row]));
-}
-
-/** Projects the bounded, approved static catalogue using D1 as price and checkout authority. */
 export async function listCloudflarePublicProducts(
   db: D1Database | null,
   checkoutGateEnabled: boolean,
 ): Promise<readonly PublicProduct[]> {
-  const skus = VERIFIED_PORTFOLIO_PRODUCTS.map((product) => product.sku);
-  const rows = db ? await readProductRows(db, skus) : new Map<string, CommerceProductRow>();
-  return skus.map((sku) => publicProduct(sku, rows.get(sku.toLowerCase()), checkoutGateEnabled));
+  if (db === null) return codeCatalogueProducts().map(publicProduct);
+  const products = await publishedCatalogProducts(db, checkoutGateEnabled);
+  return products.map(publicProduct);
 }
 
 export async function getCloudflarePublicProduct(
@@ -70,12 +50,11 @@ export async function getCloudflarePublicProduct(
   sku: string,
   checkoutGateEnabled: boolean,
 ): Promise<PublicProduct | null> {
-  const product = VERIFIED_PORTFOLIO_PRODUCTS.find(
-    (candidate) => candidate.sku.toLowerCase() === sku.trim().toLowerCase(),
-  );
-  if (!product) return null;
-  const rows = db
-    ? await readProductRows(db, [product.sku])
-    : new Map<string, CommerceProductRow>();
-  return publicProduct(product.sku, rows.get(product.sku.toLowerCase()), checkoutGateEnabled);
+  const product =
+    db === null
+      ? (codeCatalogueProducts().find(
+          (candidate) => candidate.sku.toLowerCase() === sku.trim().toLowerCase(),
+        ) ?? null)
+      : await getPublishedCatalogProduct(db, sku, checkoutGateEnabled);
+  return product === null ? null : publicProduct(product);
 }

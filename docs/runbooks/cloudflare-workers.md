@@ -4,9 +4,9 @@ The web application runs as a full-stack Cloudflare Worker built by vinext. The 
 
 ## Production scope and unavailable tools
 
-The Worker serves the public website, the D1-backed staff enquiry queue, staff order fulfilment, and guest COD checkout APIs. Customer accounts and customer sign-in are removed; checkout is guest-only and remains disabled. The retired Safepay endpoint returns `410`. Resend credentials and a verified sender are unavailable, so outbound email is not configured. All catalogue products remain disabled until an owner verifies their prices and available stock; there is no live product editor or inventory manager.
+The Worker serves the public website, the D1-backed staff enquiry queue, staff order fulfilment, the catalogue editor, and guest COD checkout APIs. Customer accounts and customer sign-in are removed; checkout is guest-only and remains disabled. The retired Safepay endpoint returns `410`. Resend credentials and a verified sender are unavailable, so outbound email is not configured. Checkout remains disabled until an owner verifies prices and available stock; the staff workspace can edit catalogue copy, photography and prices, but there is no stock-count or inventory-management screen.
 
-Payload CMS and Vendure are retained as local-development source, not deployed services. The Worker build does not include either app, the Worker has no `CMS_API_URL`, and the Payload adapter still requires PostgreSQL. Editors therefore cannot publish content through the old `/admin` CMS. Order fulfilment uses the new staff page, but there is no live product editor or stock-management screen. ERPNext is not required for the D1 enquiry queue and is not part of the Cloudflare runtime.
+Payload CMS and Vendure are retained as local-development source, not deployed services. The Worker build does not include either app, the Worker has no `CMS_API_URL`, and the Payload adapter still requires PostgreSQL. Editors use the staff catalogue editor instead of the old `/admin` CMS. Order fulfilment also uses the staff pages. ERPNext is not required for the D1 enquiry queue and is not part of the Cloudflare runtime.
 
 The `admin`, `crm`, and `catalogue` hostnames redirect to the Access-protected `https://staff.ceramedical.org` workspace. That Access application currently enables only Cloudflare One-time PIN, with automatic identity-provider redirect. Its existing policy is one exact-email leadership rule matching the Cloudflare account owner login. The Worker role-map secret grants only that login the `administrator` role. Email OTP is the selected staff sign-in method; do not describe it as multi-factor authentication. The `/privacy` and `/terms` pages are explicitly marked as drafts and need owner review before the site is treated as ready to collect real customer data.
 
@@ -52,6 +52,18 @@ pnpm exec wrangler d1 migrations apply cera-production-db --config apps/web/wran
 Migration `0003_cloudflare_runtime.sql` adds the D1 integration-delivery outbox, enquiry claim tokens, newsletter opt-in records, checkout idempotency fields, and the three explicitly priced catalogue rows. Migration `0004_disable_unverified_products.sql` disables every product row until an operator verifies its current price and available stock. Guest checkout accepts COD only, stores no customer account ID, and limits new orders to 5 per email and 10 per IP per hour using salted hashes; the retired Safepay route returns `410`. Checkout stays disabled by default until product prices and stock are verified.
 
 After migration and product verification, verify guest checkout: add a priced item, enter the customer's contact and delivery details, complete COD checkout, and verify staff see the exact order lines and can update fulfillment. Staff reads and changes require approved roles; updates produce audit events. Enquiry intake records consent and a D1 outbox entry; missing provider settings are recorded as failed delivery attempts, not reported as sent. The staff delivery screen lets administrators retry failed integrations.
+
+## Catalogue editor
+
+The staff workspace at `/staff/products` edits the public research catalogue. It requires an Access-authenticated identity whose role map includes `operations_manager` or `administrator`; `enquiry_handler` and `auditor` cannot write.
+
+- `catalogue_products` (migration `0005_catalogue_editor.sql`) stores a `draft_json` and a `published_json` snapshot per SKU. Saving writes the draft only, so an edited live product keeps serving its last published copy. Publish copies the draft into the published snapshot; unpublish clears it and hides the SKU.
+- The public catalogue reads published snapshots. SKUs that have no D1 row yet fall back to `apps/web/src/content/products-catalog.ts`, and the six approved products are seeded into D1 the first time the editor opens.
+- Product photography is uploaded to the `cera-media` R2 bucket under `catalogue/<sku>/` and served from `/media/...` with immutable caching. JPEG, PNG, WebP and AVIF up to 8 MB are accepted.
+- Publishing writes the price to `commerce_products` with `enabled = 0`. Checkout still requires `NEXT_PUBLIC_CHECKOUT_ENABLED=true` and an operator-enabled row, so editing a price never opens checkout.
+- Product changes call `revalidatePath` for the catalogue, the product detail page and the staff list. KV cache propagation can still delay a change by a short interval.
+
+Apply the migration before deploying code that reads the table; the public read path falls back to the code catalogue if the table is absent, but the editor needs it.
 
 ## Enquiries, email and newsletter
 

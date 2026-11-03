@@ -49,7 +49,7 @@ describe('public product listing', () => {
     expect(products.some((product) => product.sku === 'CR-MOL-1021')).toBe(false);
   });
 
-  it('keeps verified copy while replacing stale price and checkout flags with the runtime projection', async () => {
+  it('does not expose wellness products even when the runtime catalogue contains them', async () => {
     listPublicProducts.mockResolvedValue({
       items: [
         {
@@ -63,29 +63,21 @@ describe('public product listing', () => {
       degraded: false,
     });
 
-    const product = (await listMergedCatalogProducts()).find(
-      (candidate) => candidate.sku === 'CERA-WELL-01',
-    );
-
-    expect(product).toMatchObject({
-      description: expect.stringContaining('Plant-based'),
-      price: 'Price on enquiry',
-      listPriceMinor: null,
-      checkoutEnabled: false,
-      inStock: null,
-    });
+    const products = await listMergedCatalogProducts();
+    expect(products.some((candidate) => candidate.sku === 'CERA-WELL-01')).toBe(false);
   });
 
-  it('keeps missing portfolio products informational without using static price, stock, or checkout flags', () => {
+  it('keeps missing research portfolio products enquiry-only without implying availability', () => {
     const products = mergePortfolioDisplayProducts([]);
-    const wellnessProduct = products.find((product) => product.sku === 'CERA-WELL-01');
+    const researchProduct = products.find((product) => product.sku === 'CR-MOL-1021');
 
-    expect(wellnessProduct).toMatchObject({
+    expect(researchProduct).toMatchObject({
       price: 'Price on enquiry',
       listPriceMinor: null,
       checkoutEnabled: false,
       inStock: null,
     });
+    expect(products.some((product) => product.sku === 'CERA-GLIO-01')).toBe(false);
   });
 
   it('does not replace or duplicate a runtime product with portfolio copy', async () => {

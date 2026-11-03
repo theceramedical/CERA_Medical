@@ -6,7 +6,6 @@ import {
   FlaskConical,
   Leaf,
   Package,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { notFound } from 'next/navigation';
@@ -26,11 +25,7 @@ import {
   type CatalogProduct,
 } from '../../../../content/products-catalog.ts';
 import { listPublicProducts } from '../../../../lib/catalogue/client.ts';
-import { checkoutEnabled } from '../../../../lib/checkout-enabled.ts';
-import {
-  isProductCheckoutAvailable,
-  resolveProductDetail,
-} from '../../../../lib/resolve-product-detail.ts';
+import { resolveProductDetail } from '../../../../lib/resolve-product-detail.ts';
 import { pageMetadata } from '../../../../lib/seo.ts';
 
 import type { Metadata } from 'next';
@@ -55,6 +50,14 @@ export async function generateMetadata({
   readonly params: Promise<{ sku: string }>;
 }): Promise<Metadata> {
   const { sku } = await params;
+  if (sku.toUpperCase() === 'CERA-GLIO-01') {
+    return pageMetadata({
+      title: 'Product not found',
+      description: 'This catalogue SKU is not listed.',
+      path: productDetailPath(sku),
+      noIndex: true,
+    });
+  }
   const entry = await resolveProductDetail(sku);
   const portfolioItem = getVerifiedPortfolioProductBySku(sku);
 
@@ -87,6 +90,7 @@ export default async function ProductDetailPage({
   readonly params: Promise<{ sku: string }>;
 }) {
   const { sku } = await params;
+  if (sku.toUpperCase() === 'CERA-GLIO-01') notFound();
   const entry = await resolveProductDetail(sku);
   const portfolioItem = getVerifiedPortfolioProductBySku(sku);
 
@@ -95,11 +99,11 @@ export default async function ProductDetailPage({
   }
 
   const product = entry?.product;
-  const item: Partial<CatalogProduct> = portfolioItem ?? {};
+  const item: Partial<CatalogProduct> = entry?.catalog ?? portfolioItem ?? {};
 
   const title = item.title ?? product?.title ?? sku;
   const description = item.description ?? product?.summary ?? product?.description ?? '';
-  const price = product?.displayPrice ?? 'Price on enquiry';
+  const price = item.price ?? 'Price on enquiry';
   const packLabel = item.packLabel ?? '';
   const specs = item.specs ?? (product?.availabilityText ? [product.availabilityText] : []);
   const ingredients = item.ingredients ?? [];
@@ -207,9 +211,7 @@ export default async function ProductDetailPage({
                 <div className="flex items-center gap-2 rounded-full border border-primary/20 bg-surface px-3 py-1.5 shadow-2xs">
                   <span className="size-2 rounded-full bg-accent" />
                   <span className="text-caption font-semibold text-heading">
-                    {isProductCheckoutAvailable(product, checkoutEnabled())
-                      ? 'Available for COD ordering'
-                      : 'Availability on enquiry'}
+                    Availability on enquiry
                   </span>
                 </div>
               </div>
@@ -219,55 +221,10 @@ export default async function ProductDetailPage({
                 <ProductPurchaseActions
                   sku={sku}
                   enquiryHref={productEnquiryHref(sku)}
-                  checkoutAvailable={isProductCheckoutAvailable(product, checkoutEnabled())}
-                  label="Enquire / Order Product"
+                  checkoutAvailable={false}
+                  label="Request"
                 />
-                <AppButtonLink
-                  href={`/contact?service=preclinical-studies&sku=${encodeURIComponent(sku)}#contact-form`}
-                  variant="outline"
-                  iconStart={
-                    <LabMouseIcon
-                      size={15}
-                      className="transition-transform group-hover:scale-110"
-                    />
-                  }
-                >
-                  Consult Vivarium Team
-                </AppButtonLink>
               </div>
-            </div>
-
-            {/* Quality & Ethical Accreditation Card */}
-            <div className="rounded-2xl border border-border bg-surface-tint p-6">
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-surface text-primary shadow-xs">
-                  <ShieldCheck size={20} />
-                </span>
-                <div>
-                  <div className="font-bold text-heading">Verified Bio-Enterprise Guarantee</div>
-                  <div className="text-caption text-muted">
-                    SECP-registered R&D facility with Institutional Animal Ethics Oversight
-                  </div>
-                </div>
-              </div>
-              <ul className="mt-4 grid gap-2 text-caption text-copy sm:grid-cols-2">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-accent" />
-                  <span>GLP-compliant study documentation</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-accent" />
-                  <span>BSL-2 certified genomics & cell culture</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-accent" />
-                  <span>SPF rodent barrier housing (Mus musculus)</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-accent" />
-                  <span>Batch Certificate of Analysis on request</span>
-                </li>
-              </ul>
             </div>
           </div>
 

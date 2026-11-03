@@ -8,7 +8,10 @@ import {
   productMediaFor,
 } from '../../content/catalogue-products.ts';
 import { VERIFIED_PORTFOLIO_PRODUCTS } from '../../content/products-catalog.ts';
+import { checkoutEnabled } from '../checkout-enabled.ts';
+import { getCloudflareDatabase } from '../cloudflare/runtime.ts';
 
+import { publishedCatalogProducts } from './catalogue-store.ts';
 import { listPublicProducts } from './client.ts';
 
 import type { CatalogProduct } from '../../content/products-catalog.ts';
@@ -45,12 +48,20 @@ function catalogRowFromApi(product: PublicProduct): CatalogProduct {
  * and never replace a live product with the same SKU.
  */
 export async function listMergedCatalogProducts(): Promise<readonly CatalogProduct[]> {
+  // On the Worker the editor's published snapshots are the catalogue; the API path
+  // remains for local development and for any deployment without D1.
+  const db = await getCloudflareDatabase();
+  if (db !== null) {
+    return publishedCatalogProducts(db, checkoutEnabled());
+  }
+
   const { items } = await listPublicProducts({ revalidateSeconds: 30 });
-  const known = new Set(items.map((product) => product.sku.toLowerCase()));
+  const publicItems = items.filter(isPublicProduct);
+  const known = new Set(publicItems.map((product) => product.sku.toLowerCase()));
   const listed = [
-    ...items,
+    ...publicItems,
     ...catalogueProducts().filter((product) => !known.has(product.sku.toLowerCase())),
-  ];
+  ].filter(isPublicProduct);
   return listed.map(catalogRowFromApi).sort((a, b) => a.sku.localeCompare(b.sku));
 }
 
@@ -64,7 +75,7 @@ export function mergePortfolioDisplayProducts(
 ): readonly CatalogProduct[] {
   const known = new Set(apiProducts.map((product) => product.sku.toLowerCase()));
   const portfolio = VERIFIED_PORTFOLIO_PRODUCTS.filter(
-    (product) => !known.has(product.sku.toLowerCase()),
+    (product) => !known.has(product.sku.toLowerCase()) && isPublicProduct(product),
   ).map((product) => ({
     ...product,
     listPriceMinor: null,
@@ -74,4 +85,12 @@ export function mergePortfolioDisplayProducts(
   }));
 
   return [...apiProducts, ...portfolio];
+}
+
+function isPublicProduct(product: Pick<CatalogProduct, 'sku' | 'title'>): boolean {
+  return (
+    !product.sku.toUpperCase().startsWith('CERA-WELL-') &&
+    product.sku.toUpperCase() !== 'CERA-GLIO-01' &&
+    !product.title.toLowerCase().includes('authenticated human glioblastoma')
+  );
 }

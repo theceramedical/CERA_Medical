@@ -1,66 +1,106 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('server-only', () => ({}));
+
+import { VERIFIED_PORTFOLIO_PRODUCTS } from '../../content/products-catalog.ts';
+import { draftFromCatalogProduct } from '../catalogue/product-draft.ts';
 
 import { getCloudflarePublicProduct, listCloudflarePublicProducts } from './catalogue.ts';
 
 import type { D1Database, D1Statement } from './runtime.ts';
 
-function database(
-  rows: readonly { sku: string; price_minor: number; enabled: number }[],
-): D1Database {
-  const statement = {
-    bind(..._values: unknown[]) {
-      return this;
-    },
-    all<Row>() {
-      return Promise.resolve({ results: [...rows] as Row[] });
-    },
-    first<Row>(_columnName?: string) {
-      return Promise.resolve(null as Row | null);
-    },
-    run() {
-      return Promise.resolve({});
-    },
-  } satisfies D1Statement;
+interface CatalogueRow {
+  readonly sku: string;
+  readonly draftJson: string;
+  readonly publishedJson: string | null;
+  readonly status: string;
+  readonly displayOrder: number;
+  readonly updatedAt: number | null;
+  readonly publishedAt: number | null;
+}
+
+function rowFor(sku: string, overrides: { priceMinor?: number | null } = {}): CatalogueRow {
+  const product = VERIFIED_PORTFOLIO_PRODUCTS.find((candidate) => candidate.sku === sku);
+  if (product === undefined) throw new Error(`Unknown fixture SKU ${sku}`);
+  const draft = {
+    ...draftFromCatalogProduct(product),
+    ...(overrides.priceMinor === undefined ? {} : { priceMinor: overrides.priceMinor }),
+  };
+  const json = JSON.stringify(draft);
   return {
-    prepare: () => statement,
+    sku,
+    draftJson: json,
+    publishedJson: json,
+    status: 'published',
+    displayOrder: 0,
+    updatedAt: 1,
+    publishedAt: 1,
+  };
+}
+
+function database(rows: readonly CatalogueRow[], enabledSkus: readonly string[] = []): D1Database {
+  function statementFor(query: string): D1Statement {
+    const enabledQuery = query.includes('commerce_products');
+    const statement = {
+      bind(..._values: unknown[]) {
+        return statement;
+      },
+      all<Row>() {
+        return Promise.resolve({
+          results: (enabledQuery ? enabledSkus.map((sku) => ({ sku })) : [...rows]) as Row[],
+        });
+      },
+      first<Row>() {
+        return Promise.resolve((rows[0] ?? null) as Row | null);
+      },
+      run() {
+        return Promise.resolve({});
+      },
+    };
+    return statement;
+  }
+  return {
+    prepare: statementFor,
     batch: <T extends D1Statement[]>(_statements: T) => Promise.reject(new Error('unused')),
   };
 }
 
 describe('Cloudflare D1 catalogue projection', () => {
-  it('uses the D1 price and enables checkout only for an enabled row with the global gate on', async () => {
-    const db = database([{ sku: 'CERA-WELL-01', price_minor: 61_250, enabled: 1 }]);
+  it('projects the published snapshot and keeps checkout behind both gates', async () => {
+    const db = database([rowFor('CR-MOL-1021', { priceMinor: 61_250 })], ['cr-mol-1021']);
 
-    const product = await getCloudflarePublicProduct(db, 'CERA-WELL-01', true);
-
-    expect(product).toMatchObject({
-      sku: 'CERA-WELL-01',
+    await expect(getCloudflarePublicProduct(db, 'CR-MOL-1021', true)).resolves.toMatchObject({
+      sku: 'CR-MOL-1021',
       listPriceMinor: 61_250,
-      displayPrice: 'PKR\u00a0612.5',
+      displayPrice: 'PKR 612.5',
       checkoutEnabled: true,
+      enquiryEnabled: true,
+    });
+    await expect(getCloudflarePublicProduct(db, 'CR-MOL-1021', false)).resolves.toMatchObject({
+      checkoutEnabled: false,
+    });
+  });
+
+  it('does not enable checkout for a SKU the operator has not enabled', async () => {
+    const db = database([rowFor('CR-MOL-1021', { priceMinor: 60_000 })], []);
+
+    await expect(getCloudflarePublicProduct(db, 'CR-MOL-1021', true)).resolves.toMatchObject({
+      checkoutEnabled: false,
       enquiryEnabled: true,
     });
   });
 
-  it('keeps an enabled D1 product unavailable for checkout when the global gate is off', async () => {
-    const db = database([{ sku: 'CERA-WELL-01', price_minor: 60_000, enabled: 1 }]);
+  it('keeps a priced product on enquiry while checkout is off', async () => {
+    const db = database([rowFor('CR-MOL-1021', { priceMinor: 60_000 })], ['cr-mol-1021']);
 
-    const product = await getCloudflarePublicProduct(db, 'CERA-WELL-01', false);
+    const product = await getCloudflarePublicProduct(db, 'CR-MOL-1021', false);
 
-    expect(product?.checkoutEnabled).toBe(false);
+    expect(product).toMatchObject({ displayPrice: 'PKR 600', checkoutEnabled: false });
   });
 
-  it('does not enable a disabled D1 product even when the global gate is on', async () => {
-    const db = database([{ sku: 'CERA-WELL-01', price_minor: 60_000, enabled: 0 }]);
-
-    const product = await getCloudflarePublicProduct(db, 'CERA-WELL-01', true);
-
-    expect(product).toMatchObject({ checkoutEnabled: false, enquiryEnabled: true });
-  });
-
-  it('retains known catalogue enquiry pages when a SKU has no D1 row without reusing static prices', async () => {
+  it('falls back to the approved code catalogue when the editor has no rows', async () => {
     const products = await listCloudflarePublicProducts(database([]), true);
-    const product = products.find((candidate) => candidate.sku === 'CERA-WELL-01');
+    const product = products.find((candidate) => candidate.sku === 'CR-MOL-1021');
 
     expect(product).toMatchObject({
       listPriceMinor: null,
@@ -68,9 +108,10 @@ describe('Cloudflare D1 catalogue projection', () => {
       checkoutEnabled: false,
       enquiryEnabled: true,
     });
+    expect(products).toHaveLength(VERIFIED_PORTFOLIO_PRODUCTS.length);
   });
 
-  it('returns null for a SKU outside the bounded approved catalogue', async () => {
+  it('returns null for a SKU outside the approved catalogue', async () => {
     await expect(getCloudflarePublicProduct(database([]), 'MISSING-SKU', true)).resolves.toBeNull();
   });
 });
