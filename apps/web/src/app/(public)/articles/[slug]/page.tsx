@@ -11,6 +11,7 @@ import { AppLink } from '../../../../components/link.tsx';
 import { MarketingPageHeader } from '../../../../components/marketing-page-header.tsx';
 import { HOMEPAGE_ARTICLES } from '../../../../content/homepage.ts';
 import { localArticleBySlug } from '../../../../content/local-articles.ts';
+import { getCloudflareDatabase } from '../../../../lib/cloudflare/runtime.ts';
 import { getDocument, listPublishedDocuments } from '../../../../lib/cms/client.ts';
 import { postCoverAlt, postCoverSrc } from '../../../../lib/cms/post-cover.ts';
 import { absoluteUrl, pageMetadata } from '../../../../lib/seo.ts';
@@ -25,7 +26,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const draft = await draftMode();
-  const document = (await getDocument('post', slug, draft.isEnabled)) ?? localArticleBySlug(slug);
+  const document =
+    (await getDocument('post', slug, draft.isEnabled)) ??
+    ((await getCloudflareDatabase()) ? null : localArticleBySlug(slug));
   const title = document?.title;
   if (title === undefined) {
     return pageMetadata({
@@ -54,7 +57,9 @@ export default async function ArticleDetailPage({
 }) {
   const { slug } = await params;
   const draft = await draftMode();
-  const document = (await getDocument('post', slug, draft.isEnabled)) ?? localArticleBySlug(slug);
+  const document =
+    (await getDocument('post', slug, draft.isEnabled)) ??
+    ((await getCloudflareDatabase()) ? null : localArticleBySlug(slug));
   if (document === null) notFound();
   if (document.status !== 'published' && !draft.isEnabled) notFound();
 
@@ -76,7 +81,7 @@ export default async function ArticleDetailPage({
       <MarketingPageHeader title={title} lede={excerpt} eyebrow="Research update" />
       <div className="border-b border-border bg-surface-tint">
         <div className="mx-auto max-w-site px-6 pb-8 md:px-10">
-          <div className="relative aspect-[21/9] max-h-72 overflow-hidden rounded-lg border border-border shadow-card">
+          <div className="relative aspect-[21/9] max-h-72 overflow-hidden rounded-lg border border-border shadow-md">
             <ArticleCoverImage
               src={postCoverSrc(document, slug)}
               alt={postCoverAlt(document)}

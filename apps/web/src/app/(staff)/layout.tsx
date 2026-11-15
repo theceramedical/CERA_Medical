@@ -22,6 +22,11 @@ import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
+  // The public web manifest sits behind Cloudflare Access on this hostname, and the
+  // browser's credential-less manifest fetch is redirected to the login page, which
+  // then trips `manifest-src 'self'`. The staff console is not installable, so it
+  // simply does not advertise one.
+  manifest: null,
 };
 
 export default function StaffLayout({ children }: { readonly children: ReactNode }) {
@@ -43,26 +48,32 @@ export default function StaffLayout({ children }: { readonly children: ReactNode
 
           <nav className="flex items-center gap-1 sm:gap-2">
             <AppLink
+              href="/staff/content"
+              className="rounded-lg px-2 py-1.5 text-xs font-semibold text-primary sm:px-3"
+            >
+              Website CMS
+            </AppLink>
+            <AppLink
               href="/staff/products"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading sm:px-3"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-foreground sm:px-3"
             >
               <FlaskConical size={14} /> <span className="hidden md:inline">Products</span>
             </AppLink>
             <AppLink
               href="/staff/orders"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading sm:px-3"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-foreground sm:px-3"
             >
               <Package size={14} /> <span className="hidden md:inline">Orders &amp; Dispatch</span>
             </AppLink>
             <AppLink
               href="/staff"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading sm:px-3"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-foreground sm:px-3"
             >
               <ClipboardList size={14} /> <span className="hidden md:inline">Enquiry CRM</span>
             </AppLink>
             <AppLink
               href="/staff/deliveries"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-heading sm:px-3"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-tint hover:text-foreground sm:px-3"
             >
               <Truck size={14} /> <span className="hidden md:inline">Deliveries</span>
             </AppLink>
@@ -71,7 +82,7 @@ export default function StaffLayout({ children }: { readonly children: ReactNode
           <div className="flex items-center gap-3">
             <AppLink
               href="/auth/signout?audience=staff"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:text-heading"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground"
             >
               <LogOut aria-hidden size={13} /> Sign out
             </AppLink>

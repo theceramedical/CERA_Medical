@@ -72,7 +72,7 @@ export function AudienceSection({
             return (
               <li
                 key={audience.title}
-                className={`relative flex flex-col justify-between rounded-lg bg-surface p-6 shadow-card ${audience.popular ? 'border-2 border-accent/40' : 'border border-border'}`}
+                className={`relative flex flex-col justify-between rounded-lg bg-surface p-6 shadow-md ${audience.popular ? 'border-2 border-accent/40' : 'border border-border'}`}
               >
                 {audience.popular ? (
                   <span className="absolute -top-3 right-4 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-on-accent">

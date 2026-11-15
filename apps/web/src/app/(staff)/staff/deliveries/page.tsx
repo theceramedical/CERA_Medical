@@ -1,6 +1,5 @@
 import { Alert } from '@cera/ui/alert';
 import { Badge } from '@cera/ui/badge';
-import { Button } from '@cera/ui/button';
 import { Card } from '@cera/ui/card';
 import { Text } from '@cera/ui/typography';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
@@ -9,6 +8,7 @@ import { redirect } from 'next/navigation';
 
 import { AppLink } from '../../../../components/link.tsx';
 import { PageHeader } from '../../../../components/page-header.tsx';
+import { PendingStaffButton } from '../../../../components/pending-submit-button.tsx';
 import { authenticatedApi } from '../../../../lib/auth/api.ts';
 import { getSession } from '../../../../lib/auth/session.ts';
 
@@ -122,10 +122,10 @@ export default async function StaffDeliveriesPage({
                       {canRetry ? (
                         <form action={retryDelivery} className="flex flex-wrap items-center gap-3">
                           <input type="hidden" name="id" value={d.id} />
-                          <Button type="submit" variant="primary" size="sm">
+                          <PendingStaffButton pendingLabel="Retrying…" variant="primary" size="sm">
                             <RefreshCw aria-hidden className="size-4" />
                             Retry delivery
-                          </Button>
+                          </PendingStaffButton>
                           <Text size="body-sm" tone="muted">
                             Sends the delivery again and records the provider response.
                           </Text>

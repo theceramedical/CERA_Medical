@@ -129,7 +129,7 @@ export function CmsLayout({
                     className={
                       highlights.length > 0
                         ? 'flex flex-col gap-4 rounded-lg bg-surface-subtle p-7 ring-1 ring-border'
-                        : 'rounded-lg border border-border bg-surface p-6 shadow-card'
+                        : 'rounded-lg border border-border bg-surface p-6 shadow-md'
                     }
                   >
                     <Heading level={3} size="h4">
@@ -197,7 +197,7 @@ export function CmsLayout({
             {steps.map((step, stepIndex) => (
               <li
                 key={`${stringField(step, 'title')}-${String(stepIndex)}`}
-                className="flex gap-4 rounded-lg border border-border bg-surface p-4 shadow-card"
+                className="flex gap-4 rounded-lg border border-border bg-surface p-4 shadow-md"
               >
                 <Text
                   size="eyebrow"
@@ -278,7 +278,7 @@ export function CmsLayout({
                 {stringField(block, 'body')}
               </Text>
             ) : null}
-            <ul className="mt-4 divide-y divide-border rounded-lg border border-border bg-surface p-5 shadow-card">
+            <ul className="mt-4 divide-y divide-border rounded-lg border border-border bg-surface p-5 shadow-md">
               {recordArray(block, 'items').map((item, itemIndex) => (
                 <li
                   key={`${stringField(item, 'label')}-${String(itemIndex)}`}
@@ -396,7 +396,7 @@ export function CmsLayout({
               {recordArray(block, 'items').map((item, itemIndex) => (
                 <details
                   key={`${stringField(item, 'question')}-${String(itemIndex)}`}
-                  className="rounded-lg border border-border bg-surface p-5 shadow-card"
+                  className="rounded-lg border border-border bg-surface p-5 shadow-md"
                 >
                   <summary className="cursor-pointer font-semibold">
                     {stringField(item, 'question')}

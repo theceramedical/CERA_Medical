@@ -193,10 +193,10 @@ describe('session presence', () => {
     expect(proxy(requestFor(path)).status).toBe(200);
   });
 
-  it('redirects the retired articles route to projects', () => {
+  it('allows the restored CMS article detail route', () => {
     const response = proxy(requestFor('/articles/heart-health'));
-    expect(response.status).toBe(301);
-    expect(response.headers.get('location')).toBe('https://cera.example/projects');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('location')).toBeNull();
   });
 
   it('does not treat a route that merely starts with the same letters as protected', () => {

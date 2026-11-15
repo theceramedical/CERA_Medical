@@ -19,6 +19,18 @@ export const ARTICLE_TOPICS: readonly { id: string; label: string }[] = [
 ];
 
 function topicFor(post: ContentDocument): string {
+  if (
+    typeof post.body === 'object' &&
+    post.body !== null &&
+    'category' in post.body &&
+    typeof post.body.category === 'string'
+  ) {
+    const category = post.body.category.toLowerCase();
+    const topic = ARTICLE_TOPICS.find(
+      (item) => item.id === category || item.label.toLowerCase() === category,
+    );
+    if (topic) return topic.id;
+  }
   const hay = `${post.slug} ${post.title} ${post.excerpt ?? ''}`.toLowerCase();
   if (hay.includes('metagenom') || hay.includes('method') || hay.includes('planning'))
     return 'methods';
@@ -61,7 +73,7 @@ export function ArticlesIndex({
           >
             <AppLink href="/">Home</AppLink>
             <span aria-hidden="true">/</span>
-            <span className="font-semibold text-heading">Research Updates</span>
+            <span className="font-semibold text-foreground">Research Updates</span>
           </nav>
           <p className="mb-3 inline-flex items-center gap-1.5 rounded-sm bg-primary-50 px-2.5 py-0.5 text-caption tracking-wider text-primary uppercase">
             Biomedical Insights & Methodological Notes
@@ -76,7 +88,7 @@ export function ArticlesIndex({
           </Text>
           <form
             method="get"
-            className="mb-6 rounded-lg border border-border bg-surface p-4 shadow-card"
+            className="mb-6 rounded-lg border border-border bg-surface p-4 shadow-md"
           >
             <div className="flex flex-col items-stretch justify-between gap-4 lg:flex-row lg:items-center">
               <label className="relative flex-1">
@@ -125,10 +137,10 @@ export function ArticlesIndex({
           </form>
           <div className="grid grid-cols-2 gap-4 rounded-lg border border-border bg-surface px-4 py-3 text-caption text-muted md:grid-cols-4">
             <span>
-              <strong className="text-heading">{posts.length}</strong> Published Articles
+              <strong className="text-foreground">{posts.length}</strong> Published Articles
             </span>
             <span>
-              <strong className="text-heading">5</strong> Core Disciplines
+              <strong className="text-foreground">5</strong> Core Disciplines
             </span>
             <span>Peer-Reviewed Standards</span>
             <span>Updated Weekly</span>
@@ -138,7 +150,7 @@ export function ArticlesIndex({
 
       {featured ? (
         <section className="mx-auto max-w-site px-4 py-8 sm:px-6 sm:py-12 md:px-10">
-          <article className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
+          <article className="overflow-hidden rounded-lg border border-border bg-surface shadow-md">
             <div className="grid grid-cols-1 lg:grid-cols-12">
               <div className="relative aspect-video overflow-hidden bg-surface-tint lg:col-span-6 lg:aspect-auto">
                 <ArticleCoverImage

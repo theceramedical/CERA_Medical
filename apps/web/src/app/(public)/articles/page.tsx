@@ -1,6 +1,7 @@
 import { ArticlesIndex } from '../../../components/articles/articles-index.tsx';
 import { CmsPageUnavailable } from '../../../components/cms-page-unavailable.tsx';
 import { withLocalArticles } from '../../../content/local-articles.ts';
+import { getCloudflareDatabase } from '../../../lib/cloudflare/runtime.ts';
 import { getCurrentDocument, listPublishedDocuments } from '../../../lib/cms/client.ts';
 import { pageMetadata } from '../../../lib/seo.ts';
 
@@ -24,7 +25,7 @@ export default async function ArticlesPage({
     listPublishedDocuments('post'),
     getCurrentDocument('page', 'articles'),
   ]);
-  const posts = withLocalArticles(published);
+  const posts = (await getCloudflareDatabase()) ? published : withLocalArticles(published);
   if (page === null && posts.length === 0) return <CmsPageUnavailable slug="articles" />;
 
   return (

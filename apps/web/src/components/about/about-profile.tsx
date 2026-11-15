@@ -121,7 +121,7 @@ export function AboutProfile({ teamDocument }: { readonly teamDocument?: Content
         <div className="mx-auto flex max-w-site items-center gap-2 px-6 py-3 text-caption text-muted md:px-10">
           <AppLink href="/">Home</AppLink>
           <span aria-hidden="true">/</span>
-          <span aria-current="page" className="font-semibold text-heading">
+          <span aria-current="page" className="font-semibold text-foreground">
             About CERA Medical
           </span>
         </div>

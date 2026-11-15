@@ -4,8 +4,14 @@ vi.mock('server-only', () => ({}));
 
 import { VERIFIED_PORTFOLIO_PRODUCTS } from '../../content/products-catalog.ts';
 
-import { mergePublishedCatalogue, type CatalogueEntry } from './catalogue-store.ts';
-import { draftFromCatalogProduct } from './product-draft.ts';
+import {
+  mergePublishedCatalogue,
+  publishCatalogueEntry,
+  type CatalogueEntry,
+} from './catalogue-store.ts';
+import { draftFromCatalogProduct, emptyProductDraft } from './product-draft.ts';
+
+import type { D1Database } from '../cloudflare/runtime.ts';
 
 function entryFor(sku: string, status: 'draft' | 'published'): CatalogueEntry {
   const product = VERIFIED_PORTFOLIO_PRODUCTS.find((candidate) => candidate.sku === sku);
@@ -80,5 +86,66 @@ describe('published catalogue merge', () => {
     const product = merged.find((candidate) => candidate.sku === 'CR-NEW-1');
     expect(product?.title).toBe('Added product');
     expect(product?.price).toBe('PKR 500');
+  });
+});
+
+function publishDatabase(draftJson: string): { db: D1Database; writes: string[] } {
+  const writes: string[] = [];
+  const statement = {
+    bind(..._values: unknown[]) {
+      return statement;
+    },
+    first() {
+      return Promise.resolve({
+        sku: 'CR-NEW-3',
+        draftJson,
+        publishedJson: null,
+        status: 'draft',
+        displayOrder: 0,
+        updatedAt: 1,
+        publishedAt: null,
+      });
+    },
+    all() {
+      return Promise.resolve({ results: [] });
+    },
+    run() {
+      writes.push('write');
+      return Promise.resolve({});
+    },
+  };
+  return {
+    db: {
+      prepare: () => statement,
+      batch: <T extends unknown[]>(_statements: T) => Promise.reject(new Error('unused')),
+    } as unknown as D1Database,
+    writes,
+  };
+}
+
+describe('publishing', () => {
+  it('refuses to publish a draft that has no description', async () => {
+    const { db, writes } = publishDatabase(
+      JSON.stringify(emptyProductDraft('CR-NEW-3', 'Untitled copy')),
+    );
+
+    await expect(publishCatalogueEntry(db, 'CR-NEW-3', 'staff@example.com')).resolves.toBe(
+      'incomplete',
+    );
+    expect(writes).toHaveLength(0);
+  });
+
+  it('publishes a finished draft', async () => {
+    const { db, writes } = publishDatabase(
+      JSON.stringify({
+        ...emptyProductDraft('CR-NEW-3', 'Finished copy'),
+        description: 'A finished description.',
+      }),
+    );
+
+    await expect(publishCatalogueEntry(db, 'CR-NEW-3', 'staff@example.com')).resolves.toBe(
+      'published',
+    );
+    expect(writes.length).toBeGreaterThan(0);
   });
 });

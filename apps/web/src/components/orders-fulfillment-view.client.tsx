@@ -231,7 +231,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
               className={`rounded-full px-3.5 py-1 text-caption font-bold transition-colors ${
                 filter === 'ALL'
                   ? 'bg-primary text-on-primary'
-                  : 'bg-surface-tint text-muted hover:text-heading'
+                  : 'bg-surface-tint text-muted hover:text-foreground'
               }`}
             >
               All Orders ({orders.length})
@@ -242,7 +242,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
               className={`rounded-full px-3.5 py-1 text-caption font-bold transition-colors ${
                 filter === 'UNFULFILLED'
                   ? 'bg-amber-600 text-white'
-                  : 'bg-surface-tint text-muted hover:text-heading'
+                  : 'bg-surface-tint text-muted hover:text-foreground'
               }`}
             >
               Unfulfilled ({unfulfilledCount})
@@ -253,7 +253,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
               className={`rounded-full px-3.5 py-1 text-caption font-bold transition-colors ${
                 filter === 'DISPATCHED'
                   ? 'bg-blue-600 text-white'
-                  : 'bg-surface-tint text-muted hover:text-heading'
+                  : 'bg-surface-tint text-muted hover:text-foreground'
               }`}
             >
               In Transit ({dispatchedCount})
@@ -264,7 +264,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
               className={`rounded-full px-3.5 py-1 text-caption font-bold transition-colors ${
                 filter === 'DELIVERED'
                   ? 'bg-emerald-600 text-white'
-                  : 'bg-surface-tint text-muted hover:text-heading'
+                  : 'bg-surface-tint text-muted hover:text-foreground'
               }`}
             >
               Delivered ({deliveredCount})
@@ -272,7 +272,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
 
             <span className="mx-2 text-neutral-300 dark:text-neutral-700">|</span>
 
-            <AppLink href="/staff" className="text-body-sm text-muted hover:text-heading">
+            <AppLink href="/staff" className="text-body-sm text-muted hover:text-foreground">
               Enquiry Queue
             </AppLink>
           </div>
@@ -311,7 +311,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
             return (
               <div
                 key={order.id}
-                className="flex flex-col justify-between rounded-xl border border-border bg-surface p-4 shadow-card transition-all hover:border-primary/40 sm:p-7"
+                className="flex flex-col justify-between rounded-xl border border-border bg-surface p-4 shadow-md transition-all hover:border-primary/40 sm:p-7"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex-1">
@@ -350,7 +350,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
 
                     {/* Items Box */}
                     <div className="mt-4 rounded-lg bg-surface-tint p-3 text-body-sm">
-                      <div className="font-semibold text-heading">Items Ordered:</div>
+                      <div className="font-semibold text-foreground">Items Ordered:</div>
                       <ul className="mt-1 list-disc pl-5 text-muted">
                         {order.items.map((item) => (
                           <li key={item.title}>
@@ -363,7 +363,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
                     {/* Logical Courier Tracking Strip */}
                     {isDispatched || isDelivered ? (
                       <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface-tint/60 px-3.5 py-2.5 text-xs text-muted">
-                        <span className="flex items-center gap-1.5 font-semibold text-heading">
+                        <span className="flex items-center gap-1.5 font-semibold text-foreground">
                           <Truck
                             size={14}
                             className={isDispatched ? 'text-blue-600' : 'text-emerald-600'}
@@ -373,12 +373,12 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
                         <span className="text-border">•</span>
                         <span>Tracking:</span>
                         {order.trackingNumber ? (
-                          <span className="flex items-center gap-1.5 font-mono font-bold text-heading">
+                          <span className="flex items-center gap-1.5 font-mono font-bold text-foreground">
                             {order.trackingNumber}
                             <button
                               type="button"
                               onClick={() => copyToClipboard(order.trackingNumber ?? '', order.id)}
-                              className="cursor-pointer text-muted transition-colors hover:text-heading"
+                              className="cursor-pointer text-muted transition-colors hover:text-foreground"
                               title="Copy tracking number"
                             >
                               {copiedId === order.id ? (
@@ -410,7 +410,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
                   <div className="flex flex-col items-start gap-3 sm:items-end sm:min-w-[200px]">
                     <div className="text-left sm:text-right">
                       <div className="text-caption text-muted">Total Amount</div>
-                      <div className="text-h3 font-bold text-heading">{order.totalPkr}</div>
+                      <div className="text-h3 font-bold text-foreground">{order.totalPkr}</div>
                       <span className="text-caption text-muted">{order.paymentMethod}</span>
                     </div>
 
@@ -443,7 +443,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
                           <button
                             type="button"
                             onClick={() => openTrackingModal(order)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-caption font-semibold text-muted transition-colors hover:text-heading hover:border-primary/50"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-caption font-semibold text-muted transition-colors hover:text-foreground hover:border-primary/50"
                           >
                             <Package size={13} />
                             Edit Tracking
@@ -464,7 +464,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
                         <button
                           type="button"
                           onClick={() => openTrackingModal(order)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-caption font-medium text-muted transition-colors hover:text-heading"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-caption font-medium text-muted transition-colors hover:text-foreground"
                         >
                           <Package size={13} />
                           Tracking Details
@@ -486,7 +486,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
             <div className="flex items-center justify-between border-b border-border pb-4">
               <div className="flex items-center gap-2">
                 <Truck size={18} className="text-primary" />
-                <h3 className="text-base font-bold text-heading">
+                <h3 className="text-base font-bold text-foreground">
                   {trackingModalOrder.status === 'UNFULFILLED'
                     ? 'Dispatch Order & Assign Courier'
                     : 'Update Courier & Tracking'}
@@ -495,7 +495,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
               <button
                 type="button"
                 onClick={() => setTrackingModalOrder(null)}
-                className="cursor-pointer rounded-lg p-1 text-muted hover:text-heading"
+                className="cursor-pointer rounded-lg p-1 text-muted hover:text-foreground"
               >
                 <X size={18} />
               </button>
@@ -505,10 +505,12 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
               {/* Order Info Banner */}
               <div className="rounded-lg bg-surface-tint p-3 text-xs leading-relaxed text-muted">
                 Order:{' '}
-                <strong className="font-mono text-heading">{trackingModalOrder.orderCode}</strong>
+                <strong className="font-mono text-foreground">
+                  {trackingModalOrder.orderCode}
+                </strong>
                 <br />
                 Customer:{' '}
-                <strong className="text-heading">{trackingModalOrder.customerName}</strong> (
+                <strong className="text-foreground">{trackingModalOrder.customerName}</strong> (
                 {trackingModalOrder.customerCity})
               </div>
 
@@ -516,7 +518,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
               <div>
                 <label
                   htmlFor="modal-courier-select"
-                  className="block text-xs font-semibold text-heading"
+                  className="block text-xs font-semibold text-foreground"
                 >
                   Courier Service
                 </label>
@@ -524,7 +526,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
                   id="modal-courier-select"
                   value={modalCourier}
                   onChange={(e) => setModalCourier(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-heading shadow-xs focus:border-primary focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground shadow-xs focus:border-primary focus:outline-none"
                 >
                   {COURIER_OPTIONS.map((c) => (
                     <option key={c.id} value={c.name}>
@@ -538,7 +540,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
               <div>
                 <label
                   htmlFor="modal-tracking-input"
-                  className="block text-xs font-semibold text-heading"
+                  className="block text-xs font-semibold text-foreground"
                 >
                   Consignment / Tracking Number (CN#)
                 </label>
@@ -548,7 +550,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
                   placeholder="e.g. 7721984210"
                   value={modalTracking}
                   onChange={(e) => setModalTracking(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm text-heading shadow-xs focus:border-primary focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm text-foreground shadow-xs focus:border-primary focus:outline-none"
                 />
                 <p className="mt-1 text-[11px] text-muted">
                   The tracking number provided by the courier when the parcel was booked.
@@ -559,7 +561,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
               <div>
                 <label
                   htmlFor="modal-status-select"
-                  className="block text-xs font-semibold text-heading"
+                  className="block text-xs font-semibold text-foreground"
                 >
                   Fulfillment Stage
                 </label>
@@ -567,7 +569,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
                   id="modal-status-select"
                   value={modalStatus}
                   onChange={(e) => setModalStatus(e.target.value as OrderSummary['status'])}
-                  className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-heading shadow-xs focus:border-primary focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground shadow-xs focus:border-primary focus:outline-none"
                 >
                   <option value="UNFULFILLED">Unfulfilled (Ready for Dispatch)</option>
                   <option value="DISPATCHED">Dispatched (In Transit with Courier)</option>
@@ -580,7 +582,7 @@ export function OrdersFulfillmentView({ totalSkus }: { readonly totalSkus: numbe
               <button
                 type="button"
                 onClick={() => setTrackingModalOrder(null)}
-                className="cursor-pointer rounded-lg border border-border px-4 py-2 text-xs font-semibold text-muted hover:text-heading"
+                className="cursor-pointer rounded-lg border border-border px-4 py-2 text-xs font-semibold text-muted hover:text-foreground"
               >
                 Cancel
               </button>

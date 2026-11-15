@@ -31,6 +31,7 @@ export const FOOTER_SERVICE_NAV = SERVICE_NAV;
 export const FOOTER_COMPANY_NAV: readonly NavItem[] = [
   { href: '/about', label: 'About' },
   { href: '/projects', label: 'Our Projects' },
+  { href: '/articles', label: 'Research Updates' },
   { href: '/products', label: 'Products' },
   { href: '/contact', label: 'Contact' },
 ];

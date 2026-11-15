@@ -19,7 +19,7 @@ interface ServiceCategoryPage {
   readonly sections: readonly ServiceSection[];
 }
 
-const PAGES: Readonly<Record<string, ServiceCategoryPage>> = {
+export const SERVICE_CATEGORY_PAGES: Readonly<Record<string, ServiceCategoryPage>> = {
   'preclinical-studies': {
     title: 'Preclinical Studies',
     intro:
@@ -279,15 +279,14 @@ function cmsSections(
 }
 
 function pageContent(slug: string, document?: ContentDocument | null): ServiceCategoryPage | null {
-  const page = PAGES[slug];
-  if (!page) return null;
+  const page = SERVICE_CATEGORY_PAGES[slug];
   const sections = cmsSections(document);
-  if (sections === null) return page;
+  if (sections === null) return page ?? null;
   const title = document?.title.trim();
   const intro = document?.excerpt?.trim();
   return {
-    title: title === undefined || title.length === 0 ? page.title : title,
-    intro: intro === undefined || intro.length === 0 ? page.intro : intro,
+    title: title === undefined || title.length === 0 ? (page?.title ?? slug) : title,
+    intro: intro === undefined || intro.length === 0 ? (page?.intro ?? '') : intro,
     sections,
   };
 }
@@ -331,6 +330,13 @@ export function CategoryServiceDetails({
           <Text size="body-lg" tone="muted" measure className="mt-5 max-w-3xl leading-relaxed">
             {page.intro}
           </Text>
+          {document?.coverImageUrl ? (
+            <img
+              src={document.coverImageUrl}
+              alt={document.coverImageAlt ?? ''}
+              className="mt-6 max-h-96 w-full rounded-lg object-cover"
+            />
+          ) : null}
 
           {/* Quick jump anchor navigator */}
           <div className="mt-8 flex flex-wrap items-center gap-1.5 sm:gap-2 border-t border-border/70 pt-6">
@@ -341,7 +347,7 @@ export function CategoryServiceDetails({
               <a
                 key={section.anchor}
                 href={`#${section.anchor}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[0.75rem] font-semibold text-heading no-underline transition-colors hover:border-primary hover:bg-primary-50 hover:text-primary"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[0.75rem] font-semibold text-foreground no-underline transition-colors hover:border-primary hover:bg-primary-50 hover:text-primary"
               >
                 {section.anchor === 'in-vivo-studies' ? (
                   <LabMouseIcon size={12} className="text-primary" />
@@ -368,7 +374,7 @@ export function CategoryServiceDetails({
           </p>
 
           {/* Enquiry Action Band */}
-          <section className="rounded-2xl border border-primary/20 bg-gradient-to-r from-surface to-surface-tint p-6 sm:p-8 shadow-card">
+          <section className="rounded-2xl border border-primary/20 bg-gradient-to-r from-surface to-surface-tint p-6 sm:p-8 shadow-md">
             <div className="flex items-center gap-2 text-eyebrow font-semibold tracking-wider text-primary uppercase">
               <ShieldCheck size={16} />
               Study Initiation

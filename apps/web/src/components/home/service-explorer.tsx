@@ -15,6 +15,8 @@ export interface ServiceExplorerGroup {
   readonly title: string;
   readonly description: string;
   readonly href: string;
+  readonly imageUrl?: string;
+  readonly imageAlt?: string;
   readonly chips: readonly { readonly label: string; readonly href: string }[];
 }
 
@@ -103,7 +105,9 @@ export function ServiceExplorer({ groups }: { readonly groups: readonly ServiceE
       </div>
       {groups.map((group, index) => {
         const key = PHOTOS[index];
-        const photo = (key ? SERVICE_PHOTOS[key] : undefined) ?? FACILITY_HERO;
+        const photo = group.imageUrl
+          ? { src: group.imageUrl, alt: group.imageAlt ?? group.title }
+          : ((key ? SERVICE_PHOTOS[key] : undefined) ?? FACILITY_HERO);
         return (
           <div
             key={group.number}

@@ -113,7 +113,7 @@ export function SiteHeaderCartMenu({ className }: { readonly className?: string 
           id={panelId}
           role="dialog"
           aria-label="Cart preview"
-          className="absolute top-full right-0 z-50 mt-2 hidden w-[min(100vw-2rem,22rem)] rounded-lg border border-border bg-surface p-4 shadow-card lg:block"
+          className="absolute top-full right-0 z-50 mt-2 hidden w-[min(100vw-2rem,22rem)] rounded-lg border border-border bg-surface p-4 shadow-md lg:block"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <Text size="body-sm" className="font-semibold text-copy">

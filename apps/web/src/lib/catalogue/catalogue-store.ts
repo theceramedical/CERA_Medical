@@ -10,6 +10,7 @@ import {
   draftFromCatalogProduct,
   draftToCatalogProduct,
   emptyProductDraft,
+  isDraftPublishable,
   parseProductDraft,
   type ProductDraft,
 } from './product-draft.ts';
@@ -131,13 +132,16 @@ export async function saveCatalogueDraft(
     .run();
 }
 
+export type PublishResult = 'published' | 'missing' | 'incomplete';
+
 export async function publishCatalogueEntry(
   db: D1Database,
   sku: string,
   updatedBy: string,
-): Promise<boolean> {
+): Promise<PublishResult> {
   const entry = await getCatalogueEntry(db, sku);
-  if (entry === null) return false;
+  if (entry === null) return 'missing';
+  if (!isDraftPublishable(entry.draft)) return 'incomplete';
 
   await db
     .prepare(
@@ -162,6 +166,19 @@ export async function publishCatalogueEntry(
       .bind(entry.draft.sku, entry.draft.title, entry.draft.priceMinor)
       .run();
   }
+  return 'published';
+}
+
+/**
+ * Removes a product the editor added by mistake. Only an unpublished row can be
+ * deleted: a live product is unpublished first, so removing it is never a single
+ * accidental click. Seeded SKUs come back from the code catalogue if deleted, which
+ * is why the editor only offers this for rows it created itself.
+ */
+export async function deleteCatalogueDraft(db: D1Database, sku: string): Promise<boolean> {
+  const entry = await getCatalogueEntry(db, sku);
+  if (entry === null || entry.status === 'published') return false;
+  await db.prepare(`DELETE FROM catalogue_products WHERE lower(sku) = lower(?)`).bind(sku).run();
   return true;
 }
 

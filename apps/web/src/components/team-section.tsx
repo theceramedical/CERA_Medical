@@ -42,7 +42,7 @@ export function TeamSection({
                 <div className="absolute inset-0 bg-gradient-to-t from-primary-950/40 via-transparent to-transparent opacity-60" />
               </div>
               <div className="flex flex-1 flex-col p-6">
-                <Heading level={3} size="h4" className="tracking-tight text-heading">
+                <Heading level={3} size="h4" className="tracking-tight text-foreground">
                   {member.name}
                 </Heading>
                 <Text size="body-sm" className="mt-1 font-semibold text-primary">

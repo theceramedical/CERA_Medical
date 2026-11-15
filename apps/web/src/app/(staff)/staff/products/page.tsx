@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 
 import { AppLink } from '../../../../components/link.tsx';
 import { PageHeader } from '../../../../components/page-header.tsx';
+import { PendingSubmitButton } from '../../../../components/pending-submit-button.tsx';
 import { getSession } from '../../../../lib/auth/session.ts';
 import { rolesIncludeStaff } from '../../../../lib/auth/staff-roles.ts';
 import {
@@ -24,12 +25,17 @@ const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   exists: 'That SKU already exists. Open it from the list below.',
   read_only: 'Your role can view products but not change them.',
   unavailable: 'The catalogue database is not available right now.',
+  published_delete: 'Unpublish a product before deleting it.',
+};
+
+const SAVED_MESSAGES: Readonly<Record<string, string>> = {
+  deleted: 'Draft deleted.',
 };
 
 export default async function StaffProductsPage({
   searchParams,
 }: {
-  readonly searchParams: Promise<{ error?: string }>;
+  readonly searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
   const session = await getSession();
   if (session === null || !rolesIncludeStaff(session.roles)) redirect('/staff/sign-in');
@@ -48,7 +54,7 @@ export default async function StaffProductsPage({
 
   await ensureCatalogueSeeded(db);
   const entries = await listCatalogueEntries(db);
-  const { error } = await searchParams;
+  const { error, saved } = await searchParams;
 
   return (
     <>
@@ -60,6 +66,14 @@ export default async function StaffProductsPage({
             className="mb-6 rounded-lg border border-border bg-surface p-4 text-body-sm text-copy"
           >
             {ERROR_MESSAGES[error]}
+          </div>
+        ) : null}
+        {saved !== undefined && SAVED_MESSAGES[saved] !== undefined ? (
+          <div
+            role="status"
+            className="mb-6 rounded-lg border border-border bg-surface p-4 text-body-sm text-copy"
+          >
+            {SAVED_MESSAGES[saved]}
           </div>
         ) : null}
 
@@ -75,7 +89,7 @@ export default async function StaffProductsPage({
             <li key={entry.sku}>
               <AppLink
                 href={`/staff/products/${encodeURIComponent(entry.sku.toLowerCase())}`}
-                className="group flex items-center gap-4 rounded-lg border border-border bg-surface p-4 no-underline transition-shadow hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:p-5"
+                className="group flex items-center gap-4 rounded-lg border border-border bg-surface p-4 no-underline transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:p-5"
               >
                 {entry.draft.imageUrl === null ? (
                   <span className="flex size-14 shrink-0 items-center justify-center rounded-md border border-border bg-surface-subtle text-muted">
@@ -111,7 +125,7 @@ export default async function StaffProductsPage({
           aria-labelledby="new-product"
           className="mt-10 rounded-lg border border-border bg-surface p-5 sm:p-6"
         >
-          <h2 id="new-product" className="text-lg font-semibold text-heading">
+          <h2 id="new-product" className="text-lg font-semibold text-foreground">
             Add a product
           </h2>
           <Text size="body-sm" tone="muted" className="mt-1">
@@ -141,12 +155,12 @@ export default async function StaffProductsPage({
                 className="h-11 rounded-md border border-border bg-surface px-3 text-body-sm text-copy"
               />
             </label>
-            <button
-              type="submit"
-              className="inline-flex h-11 items-center justify-center gap-2 self-end rounded-md bg-primary px-4 text-button font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+            <PendingSubmitButton
+              pendingLabel="Creating draft…"
+              className="inline-flex h-11 items-center justify-center gap-2 self-end rounded-md bg-primary px-4 text-button font-semibold text-on-primary transition-colors hover:bg-primary-hover"
             >
               <Plus size={16} aria-hidden="true" /> Create draft
-            </button>
+            </PendingSubmitButton>
           </form>
         </section>
       </div>

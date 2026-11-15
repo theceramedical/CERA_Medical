@@ -141,7 +141,7 @@ export default async function ProductDetailPage({
         <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
           {/* Left Column: Product Media & Core Specs */}
           <div className="flex flex-col gap-8">
-            <div className="relative overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8">
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-md sm:p-8">
               {/* Category banner */}
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary-50 px-3 py-1 text-caption font-bold text-primary">
@@ -185,7 +185,7 @@ export default async function ProductDetailPage({
                   <div className="flex size-16 items-center justify-center rounded-2xl bg-primary-50 text-primary">
                     {isMouseModel ? <LabMouseIcon size={32} /> : <FlaskConical size={32} />}
                   </div>
-                  <div className="mt-3 font-semibold text-heading">{title}</div>
+                  <div className="mt-3 font-semibold text-foreground">{title}</div>
                   <div className="mt-1 text-caption text-muted">
                     {categoryLabel} • CERA Medical Haripur
                   </div>
@@ -210,7 +210,7 @@ export default async function ProductDetailPage({
 
                 <div className="flex items-center gap-2 rounded-full border border-primary/20 bg-surface px-3 py-1.5 shadow-2xs">
                   <span className="size-2 rounded-full bg-accent" />
-                  <span className="text-caption font-semibold text-heading">
+                  <span className="text-caption font-semibold text-foreground">
                     Availability on enquiry
                   </span>
                 </div>
@@ -232,7 +232,7 @@ export default async function ProductDetailPage({
           <div className="flex flex-col gap-6">
             {/* Key Specifications Grid */}
             {specs.length > 0 ? (
-              <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
+              <div className="rounded-2xl border border-border bg-surface p-6 shadow-md">
                 <div className="flex items-center gap-2 text-eyebrow font-semibold tracking-wider text-accent uppercase">
                   <Sparkles size={16} />
                   Key Specifications & Highlights
@@ -253,7 +253,7 @@ export default async function ProductDetailPage({
 
             {/* Active Ingredients & Botanical Extracts */}
             {ingredients.length > 0 ? (
-              <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
+              <div className="rounded-2xl border border-border bg-surface p-6 shadow-md">
                 <div className="flex items-center gap-2 text-eyebrow font-semibold tracking-wider text-accent uppercase">
                   <Leaf size={16} />
                   Active Botanical Extracts & Formulation
@@ -274,7 +274,7 @@ export default async function ProductDetailPage({
 
             {/* Key Indications & Benefits */}
             {keyBenefits.length > 0 ? (
-              <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
+              <div className="rounded-2xl border border-border bg-surface p-6 shadow-md">
                 <div className="flex items-center gap-2 text-eyebrow font-semibold tracking-wider text-accent uppercase">
                   <Package size={16} />
                   Therapeutic Indications & Benefits
@@ -292,7 +292,7 @@ export default async function ProductDetailPage({
 
             {/* Directions for Use & Protocol Guidance */}
             {directions ? (
-              <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
+              <div className="rounded-2xl border border-border bg-surface p-6 shadow-md">
                 <div className="flex items-center gap-2 text-eyebrow font-semibold tracking-wider text-accent uppercase">
                   <FileText size={16} />
                   Directions & Protocol

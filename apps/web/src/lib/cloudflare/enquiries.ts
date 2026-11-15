@@ -38,8 +38,16 @@ export async function handleCloudflareEnquiry(request: Request): Promise<Respons
   }
   const parsed = EnquiryInputSchema.safeParse(raw);
   if (!parsed.success) return json({ error: 'validation_failed', retryable: false }, 422);
-  if (!SERVICES.has(parsed.data.serviceId))
-    return json({ error: 'validation_failed', retryable: false }, 422);
+  if (!SERVICES.has(parsed.data.serviceId)) {
+    const published = await db
+      .prepare(
+        "SELECT slug FROM cms_content WHERE kind = 'services' AND slug = ? AND published_json IS NOT NULL AND deleted_at IS NULL",
+      )
+      .bind(parsed.data.serviceId)
+      .first<{ slug: string }>();
+    if (published?.slug !== parsed.data.serviceId)
+      return json({ error: 'validation_failed', retryable: false }, 422);
+  }
   const input = parsed.data;
   const configuredConsentVersion =
     process.env.ENQUIRY_CONSENT_VERSION ?? 'cera-brief-2026-10-03-v1';

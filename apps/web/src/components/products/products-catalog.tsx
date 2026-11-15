@@ -33,7 +33,7 @@ export function ProductsCatalog({
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-caption text-muted">
         <AppLink href="/">Home</AppLink>
         <span aria-hidden="true">/</span>
-        <span className="font-semibold text-heading">Research Products</span>
+        <span className="font-semibold text-foreground">Research Products</span>
       </nav>
 
       <section className="relative mb-10 overflow-hidden border-b border-border bg-gradient-to-br from-surface-tint via-surface to-surface-tint-2 px-5 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16">
@@ -144,7 +144,7 @@ export function ProductsCatalog({
                   </span>
                 </div>
 
-                <Heading level={3} size="h4" className="mb-2 text-heading">
+                <Heading level={3} size="h4" className="mb-2 text-foreground">
                   <AppLink
                     href={productDetailPath(product.sku)}
                     className="no-underline hover:text-primary transition-colors"
@@ -182,7 +182,7 @@ export function ProductsCatalog({
               {/* Bottom Action & Pricing Row */}
               <div className="border-t border-border bg-surface-subtle/50 p-4 sm:p-5 flex items-center justify-between">
                 <div>
-                  <div className="font-bold text-heading text-body-sm sm:text-body">
+                  <div className="font-bold text-foreground text-body-sm sm:text-body">
                     Price on enquiry
                   </div>
                   {product.packLabel ? (

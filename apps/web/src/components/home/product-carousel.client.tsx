@@ -111,7 +111,7 @@ export function ProductCarousel({ products }: { readonly products: readonly Prod
         <div className="mx-auto flex w-full max-w-site items-center justify-end gap-2">
           <button
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-surface text-heading shadow-sm transition hover:border-accent hover:text-accent"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-sm transition hover:border-accent hover:text-accent"
             aria-label="Previous product"
             onClick={() => {
               setSliding(true);
@@ -122,7 +122,7 @@ export function ProductCarousel({ products }: { readonly products: readonly Prod
           </button>
           <button
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-surface text-heading shadow-sm transition hover:border-accent hover:text-accent"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-sm transition hover:border-accent hover:text-accent"
             aria-label="Next product"
             onClick={advance}
           >
@@ -160,7 +160,7 @@ export function ProductCarousel({ products }: { readonly products: readonly Prod
               <AppLink
                 href={product.href}
                 tabIndex={position >= count ? -1 : undefined}
-                className="cera-card block h-full overflow-hidden rounded-lg border border-border bg-surface no-underline shadow-card"
+                className="cera-card block h-full overflow-hidden rounded-lg border border-border bg-surface no-underline shadow-md"
               >
                 {product.videoUrl !== null && position >= index && position < index + perView ? (
                   <div className="relative aspect-[4/3] overflow-hidden bg-surface">

@@ -56,7 +56,7 @@ export function FaqPreviewSection({
               key={item.question}
               className="group rounded-lg border border-border bg-surface p-5"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-heading marker:content-none [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-foreground marker:content-none [&::-webkit-details-marker]:hidden">
                 <span>{item.question}</span>
                 <Icon
                   icon={ChevronDown}

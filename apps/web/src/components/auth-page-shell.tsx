@@ -19,7 +19,7 @@ export function AuthPageShell({
     <>
       <PageHeader title={title} lede={lede} />
       <div className="mx-auto grid max-w-site gap-8 px-6 py-12 md:px-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:py-16">
-        <section className="rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8">
+        <section className="rounded-lg border border-border bg-surface p-6 shadow-md sm:p-8">
           {children}
         </section>
         {aside !== undefined ? (

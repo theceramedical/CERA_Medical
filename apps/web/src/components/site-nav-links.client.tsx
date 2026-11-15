@@ -152,7 +152,7 @@ function DesktopNavDropdown({
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-body-sm font-semibold text-heading group-hover/item:text-primary">
+                        <span className="text-body-sm font-semibold text-foreground group-hover/item:text-primary">
                           {child.label}
                         </span>
                         {isPreclinical ? (

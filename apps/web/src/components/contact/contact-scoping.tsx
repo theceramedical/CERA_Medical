@@ -96,7 +96,7 @@ function ContactCard({
     <section className="border border-border bg-surface p-5">
       <div className="flex items-center gap-3 text-accent">
         {icon}
-        <Heading level={2} size="h4" className="text-heading">
+        <Heading level={2} size="h4" className="text-foreground">
           {title}
         </Heading>
       </div>

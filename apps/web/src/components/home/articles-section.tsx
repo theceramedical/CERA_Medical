@@ -34,7 +34,9 @@ export function ArticlesSection({
     coverSrc: postCoverSrc(post, post.slug),
   }));
   const known = new Set(fromCms.map((item) => item.slug));
-  const local = HOMEPAGE_ARTICLES.filter((item) => !known.has(item.slug)).map((item) => ({
+  const local = HOMEPAGE_ARTICLES.filter(
+    (item) => posts === undefined && !known.has(item.slug),
+  ).map((item) => ({
     slug: item.slug,
     title: item.title,
     excerpt: item.excerpt,
@@ -77,7 +79,7 @@ export function ArticlesSection({
           {articles.map((article) => (
             <li
               key={article.slug}
-              className="cera-card flex flex-col justify-between overflow-hidden rounded-lg border border-border bg-surface shadow-card"
+              className="cera-card flex flex-col justify-between overflow-hidden rounded-lg border border-border bg-surface shadow-md"
             >
               <div>
                 <div className="pointer-events-none relative aspect-video w-full overflow-hidden bg-surface-tint">

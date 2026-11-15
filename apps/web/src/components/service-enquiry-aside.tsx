@@ -65,7 +65,7 @@ export function ServiceEnquiryAside({
 
   return (
     <aside className="flex h-fit flex-col gap-6 lg:sticky lg:top-28">
-      <div className="rounded-lg border border-border border-t-4 border-t-primary bg-surface-tint p-6 shadow-card">
+      <div className="rounded-lg border border-border border-t-4 border-t-primary bg-surface-tint p-6 shadow-md">
         <div className="flex items-center gap-2 text-accent">
           <MessageSquare aria-hidden className="size-5" />
           <Text size="eyebrow" className="uppercase tracking-wider">
@@ -125,7 +125,7 @@ export function ServiceEnquiryAside({
         return (
           <div
             key={key}
-            className="rounded-lg border border-border bg-surface-subtle p-5 shadow-card"
+            className="rounded-lg border border-border bg-surface-subtle p-5 shadow-md"
           >
             <Heading level={3} size="h4" className="uppercase tracking-wide text-primary">
               {cardTitle}

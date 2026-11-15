@@ -18,6 +18,8 @@ export function postCoverSrc(post: ContentDocument, slug: string): string {
   if (post.seo.ogImageUrl !== undefined && post.seo.ogImageUrl !== null) {
     return normalizeSrc(post.seo.ogImageUrl);
   }
+  if (typeof post.body === 'object' && post.body !== null && 'managed' in post.body)
+    return '/images/article-cover-data.svg';
   return (
     HOMEPAGE_ARTICLES.find((item) => item.slug === slug)?.coverSrc ??
     '/images/article-cover-data.svg'

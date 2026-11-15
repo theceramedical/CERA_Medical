@@ -73,7 +73,7 @@ export function CapabilitiesSection({
           {cards.map((capability) => (
             <li
               key={capability.title}
-              className={`rounded-lg border border-x border-b border-t-4 ${capability.accent} border-border bg-surface p-6 shadow-card`}
+              className={`rounded-lg border border-x border-b border-t-4 ${capability.accent} border-border bg-surface p-6 shadow-md`}
             >
               <Icon icon={capability.icon} size="lg" className={`mb-3 ${capability.iconClass}`} />
               <Heading level={3} size="h4" className="mb-2">

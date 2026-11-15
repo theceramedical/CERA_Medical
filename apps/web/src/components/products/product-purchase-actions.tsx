@@ -80,7 +80,7 @@ export function ProductPurchaseActions({
           .finally(() => setPending(false));
       }}
     >
-      <label className="flex flex-col gap-1 text-caption font-semibold text-heading">
+      <label className="flex flex-col gap-1 text-caption font-semibold text-foreground">
         Quantity
         <input
           aria-label={`Quantity for ${sku}`}
@@ -101,7 +101,13 @@ export function ProductPurchaseActions({
         />
       </label>
       <div className="flex min-w-0 flex-col gap-1">
-        <Button type="submit" variant="primary" size={compact ? 'sm' : 'md'} disabled={pending}>
+        <Button
+          type="submit"
+          variant="primary"
+          size={compact ? 'sm' : 'md'}
+          disabled={pending}
+          loading={pending}
+        >
           {pending ? 'Adding…' : added ? 'Added to cart' : 'Add to cart'}
         </Button>
         {added ? (

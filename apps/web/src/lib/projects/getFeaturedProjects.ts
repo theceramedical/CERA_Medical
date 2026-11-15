@@ -2,6 +2,7 @@ import 'server-only';
 
 import { unstable_cache } from 'next/cache';
 
+import { liveContent } from '../cms/live-content.ts';
 import { publicizeCmsMediaUrl } from '../cms/media-url.ts';
 
 export interface FeaturedProjectCard {
@@ -118,6 +119,25 @@ export const FALLBACK_FEATURED_PROJECTS: readonly FeaturedProjectCard[] = [
 
 /** Published, homepage-selected project cards. Falls back to verified client projects when CMS is offline. */
 export async function getFeaturedProjects(limit?: number): Promise<readonly FeaturedProjectCard[]> {
+  const rows = await liveContent('projects');
+  if (rows !== null)
+    return rows
+      .flatMap(({ published: p }) =>
+        p
+          ? [
+              {
+                id: p.slug,
+                title: p.title,
+                summary: p.summary,
+                href: `/projects/${p.slug}`,
+                category: p.category as NonNullable<FeaturedProjectCard['category']>,
+                status: p.projectStatus,
+                ...(p.imageUrl ? { imageUrl: p.imageUrl, imageAlt: p.imageAlt } : {}),
+              },
+            ]
+          : [],
+      )
+      .slice(0, positiveLimit(limit));
   const boundedLimit = positiveLimit(limit);
   if (boundedLimit === 0) return [];
 

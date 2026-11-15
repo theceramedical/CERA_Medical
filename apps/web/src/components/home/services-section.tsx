@@ -73,7 +73,7 @@ export function ServicesSection({
             return (
               <li
                 key={service.slug}
-                className={`cera-card flex flex-col justify-between overflow-hidden rounded-lg border border-border bg-surface shadow-card ${service.wide ? 'md:col-span-2' : ''}`}
+                className={`cera-card flex flex-col justify-between overflow-hidden rounded-lg border border-border bg-surface shadow-md ${service.wide ? 'md:col-span-2' : ''}`}
               >
                 <div>
                   {service.photo !== undefined ? (

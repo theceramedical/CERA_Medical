@@ -15,6 +15,8 @@ import {
 import { VERIFIED_PORTFOLIO_PRODUCTS } from '../../content/products-catalog.ts';
 import { listPublicProducts } from '../../lib/catalogue/client.ts';
 import { getCurrentDocument } from '../../lib/cms/client.ts';
+import { serviceSections } from '../../lib/cms/content-draft.ts';
+import { liveContent } from '../../lib/cms/live-content.ts';
 import { getFeaturedProjects } from '../../lib/projects/getFeaturedProjects.ts';
 import { pageMetadata } from '../../lib/seo.ts';
 import { siteUrl } from '../../lib/site-url.ts';
@@ -153,7 +155,40 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const origin = siteUrl().origin;
-  const [projects, products] = await Promise.all([getFeaturedProjects(3), listPublicProducts()]);
+  const [projects, products, services] = await Promise.all([
+    getFeaturedProjects(3),
+    listPublicProducts(),
+    liveContent('services'),
+  ]);
+  const copy = homeCopyFromDocument(null);
+  const publishedCopy =
+    services === null
+      ? copy
+      : {
+          ...copy,
+          services: {
+            ...copy.services,
+            groups: services.flatMap(({ published: p }, index) =>
+              p
+                ? [
+                    {
+                      number: String(index + 1).padStart(2, '0'),
+                      title: p.title,
+                      description: p.summary,
+                      href: `/services/${p.slug}`,
+                      ...(p.imageUrl ? { imageUrl: p.imageUrl, imageAlt: p.imageAlt } : {}),
+                      chips: serviceSections(p.body)
+                        .slice(0, 6)
+                        .map((s) => ({
+                          label: s.heading,
+                          href: `/services/${p.slug}#${s.anchor}`,
+                        })),
+                    },
+                  ]
+                : [],
+            ),
+          },
+        };
 
   const apiItems = products.items;
   const knownSkus = new Set(apiItems.map((p) => p.sku.toLowerCase()));
@@ -187,7 +222,7 @@ export default async function HomePage() {
       <HomeLandingPage
         projects={projects}
         products={mergedProducts.slice(0, 3)}
-        copy={homeCopyFromDocument(null)}
+        copy={publishedCopy}
       />
     </>
   );

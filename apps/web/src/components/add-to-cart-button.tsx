@@ -23,6 +23,7 @@ export function AddToCartButton({
         type="button"
         variant="outline"
         disabled={pending}
+        loading={pending}
         className="w-full justify-center"
         onClick={() => {
           setPending(true);

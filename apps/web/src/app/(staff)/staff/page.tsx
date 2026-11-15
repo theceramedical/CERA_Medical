@@ -35,7 +35,7 @@ export default async function StaffQueuePage() {
               <li key={enquiry.id}>
                 <AppLink
                   href={`/staff/enquiries/${encodeURIComponent(enquiry.id)}`}
-                  className="group block rounded-lg border border-border bg-surface p-6 no-underline transition-shadow hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="group block rounded-lg border border-border bg-surface p-6 no-underline transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>

@@ -4,6 +4,8 @@ import { type ContentDocument, type ContentType } from '@cera/contracts';
 import { unstable_cache } from 'next/cache';
 import { draftMode } from 'next/headers';
 
+import { contentDocument } from './content-store.ts';
+import { liveContent } from './live-content.ts';
 import { mapCmsDocument } from './map.ts';
 
 /**
@@ -36,6 +38,13 @@ export async function getPublishedDocument(
   type: ContentType,
   slug: string,
 ): Promise<ContentDocument | null> {
+  if (type === 'post' || type === 'servicePresentation') {
+    const rows = await liveContent(type === 'post' ? 'articles' : 'services');
+    if (rows !== null) {
+      const row = rows.find((item) => item.published?.slug === slug);
+      return row?.published ? contentDocument(row.published, row.publishedAt) : null;
+    }
+  }
   const collection = COLLECTION[type];
   const url = new URL(`${cmsApiUrl().replace(/\/$/, '')}/${collection}`);
   url.searchParams.set('where[slug][equals]', slug);
@@ -115,6 +124,16 @@ export async function listPublishedDocuments(
   type: ContentType,
   options?: { readonly limit?: number; readonly page?: number },
 ): Promise<readonly ContentDocument[]> {
+  if (type === 'post' || type === 'servicePresentation') {
+    const rows = await liveContent(type === 'post' ? 'articles' : 'services');
+    if (rows !== null) {
+      const limit = options?.limit ?? DEFAULT_PUBLISHED_LIMIT;
+      const offset = ((options?.page ?? 1) - 1) * limit;
+      return rows
+        .flatMap((row) => (row.published ? [contentDocument(row.published, row.publishedAt)] : []))
+        .slice(offset, offset + limit);
+    }
+  }
   const collection = COLLECTION[type];
   const url = new URL(`${cmsApiUrl().replace(/\/$/, '')}/${collection}`);
   url.searchParams.set('limit', String(options?.limit ?? DEFAULT_PUBLISHED_LIMIT));

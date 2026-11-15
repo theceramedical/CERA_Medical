@@ -46,7 +46,7 @@ export default async function StaffSignInPage({
             policy and application configuration.
           </Text>
         </Alert>
-        <section className="mt-8 rounded-xl border border-border bg-surface p-6 shadow-card sm:p-9">
+        <section className="mt-8 rounded-xl border border-border bg-surface p-6 shadow-md sm:p-9">
           <Heading level={2} size="h3">
             Staff only
           </Heading>

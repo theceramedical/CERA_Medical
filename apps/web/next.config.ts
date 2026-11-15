@@ -81,7 +81,6 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
-      { source: '/articles/:path*', destination: '/projects', statusCode: 301 },
       { source: '/enquiry', destination: '/contact#contact-form', statusCode: 301 },
       {
         source: '/services/metagenomic-data-analysis',
@@ -169,6 +168,9 @@ const nextConfig: NextConfig = {
   },
 
   experimental: {
+    // Staff image uploads allow 8 MB, plus content fields and multipart overhead.
+    // Action-level role checks and per-file validation still apply.
+    serverActions: { bodySizeLimit: '10mb' },
     // Only the icons actually imported are pulled in, rather than the whole set being
     // traced through the barrel file. lucide-react is large enough for this to matter to
     // first-load JS on every route.

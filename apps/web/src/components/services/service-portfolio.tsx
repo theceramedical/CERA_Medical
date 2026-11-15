@@ -4,7 +4,7 @@ import { ArrowRight, BarChart3, Microscope } from 'lucide-react';
 import { LabMouseIcon } from '../icons/lab-mouse-icon.tsx';
 import { AppButtonLink, AppLink } from '../link.tsx';
 
-interface ServicePillar {
+export interface ServicePillar {
   readonly slug: string;
   readonly title: string;
   readonly summary: string;
@@ -60,7 +60,11 @@ const SERVICE_PILLARS: readonly ServicePillar[] = [
   },
 ];
 
-export function ServicePortfolio() {
+export function ServicePortfolio({
+  pillars = SERVICE_PILLARS,
+}: {
+  readonly pillars?: readonly ServicePillar[];
+}) {
   return (
     <>
       <header className="relative isolate overflow-hidden border-b border-border bg-gradient-to-br from-surface-tint via-surface to-surface">
@@ -94,14 +98,14 @@ export function ServicePortfolio() {
 
       <div className="mx-auto max-w-site px-4 py-8 sm:px-6 sm:py-12 md:px-10 lg:py-16">
         <ul className="grid list-none gap-8 p-0 lg:grid-cols-3 items-stretch">
-          {SERVICE_PILLARS.map((pillar) => {
+          {pillars.map((pillar) => {
             const isPreclinical = pillar.slug === 'preclinical-studies';
             const isMolecular = pillar.slug === 'molecular-research';
 
             return (
               <li
                 key={pillar.slug}
-                className="flex h-full flex-col justify-between rounded-2xl border border-border border-t-4 border-t-primary bg-surface p-5 sm:p-7 shadow-card transition-all hover:border-primary/50 hover:shadow-lg"
+                className="flex h-full flex-col justify-between rounded-2xl border border-border border-t-4 border-t-primary bg-surface p-5 sm:p-7 shadow-md transition-all hover:border-primary/50 hover:shadow-lg"
               >
                 <div>
                   {/* Card Header */}
@@ -127,13 +131,15 @@ export function ServicePortfolio() {
                   </Text>
 
                   <div className="mt-5 border-t border-border/70 pt-4">
-                    <div className="mb-2 text-caption font-semibold text-heading">Sub-services</div>
+                    <div className="mb-2 text-caption font-semibold text-foreground">
+                      Sub-services
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
                       {pillar.anchors.map((item) => (
                         <AppLink
                           key={item.anchor}
                           href={`/services/${pillar.slug}#${item.anchor}`}
-                          className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-tint px-2.5 py-1 text-[0.72rem] font-medium text-heading no-underline transition-colors hover:border-primary hover:bg-surface-tint-2"
+                          className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-tint px-2.5 py-1 text-[0.72rem] font-medium text-foreground no-underline transition-colors hover:border-primary hover:bg-surface-tint-2"
                         >
                           {item.label}
                         </AppLink>

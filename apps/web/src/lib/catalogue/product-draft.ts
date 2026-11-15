@@ -93,8 +93,9 @@ export function parseProductDraftInput(input: unknown): ProductDraft | null {
     sku === null ||
     title === null ||
     title.length === 0 ||
+    // A new draft starts with no description. It is allowed to stay incomplete
+    // while it is a draft; publishing is what requires finished copy.
     description === null ||
-    description.length === 0 ||
     !isProductCategory(category) ||
     categoryLabel === null ||
     categoryLabel.length === 0 ||
@@ -186,6 +187,15 @@ export function draftFromCatalogProduct(product: CatalogProduct): ProductDraft {
     isMouseModel: product.isMouseModel === true,
     bsl: product.bsl ?? null,
   };
+}
+
+/**
+ * A draft can be half-written; a published product cannot. The public catalogue
+ * renders the description and the title, so publishing without them would put an
+ * empty card in front of customers.
+ */
+export function isDraftPublishable(draft: ProductDraft): boolean {
+  return draft.title.trim().length > 0 && draft.description.trim().length > 0;
 }
 
 export function emptyProductDraft(sku: string, title: string): ProductDraft {

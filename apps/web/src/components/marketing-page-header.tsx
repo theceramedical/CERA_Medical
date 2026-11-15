@@ -91,12 +91,12 @@ export function MarketingPageHeader({
           ) : null}
           {notice ? (
             <div
-              className="mt-6 flex gap-3 rounded-lg border border-border border-l-4 border-l-accent bg-surface p-4 shadow-card"
+              className="mt-6 flex gap-3 rounded-lg border border-border border-l-4 border-l-accent bg-surface p-4 shadow-md"
               role="note"
             >
               <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
               <div>
-                <Text className="font-semibold text-heading">{notice.title}</Text>
+                <Text className="font-semibold text-foreground">{notice.title}</Text>
                 <Text size="body-sm" tone="muted" className="mt-1">
                   {notice.body}
                 </Text>

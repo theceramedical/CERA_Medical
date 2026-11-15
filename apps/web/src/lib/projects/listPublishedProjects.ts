@@ -2,6 +2,7 @@ import 'server-only';
 
 import { unstable_cache } from 'next/cache';
 
+import { liveContent } from '../cms/live-content.ts';
 import { publicizeCmsMediaUrl } from '../cms/media-url.ts';
 
 export type ProjectCategory =
@@ -192,6 +193,24 @@ export const FALLBACK_CLIENT_PROJECTS: readonly PublicProject[] = [
 
 /** Reads published project records; falls back to verified client projects when CMS is offline. */
 export async function listPublishedProjects(): Promise<readonly PublicProject[]> {
+  const rows = await liveContent('projects');
+  if (rows !== null)
+    return rows.flatMap(({ published: p }) =>
+      p
+        ? [
+            {
+              id: p.slug,
+              slug: p.slug,
+              title: p.title,
+              summary: p.summary,
+              category: p.category as ProjectCategory,
+              status: p.projectStatus,
+              ...(p.imageUrl ? { imageUrl: p.imageUrl, imageAlt: p.imageAlt } : {}),
+              ...(p.publicationUrl ? { publicationUrl: p.publicationUrl } : {}),
+            },
+          ]
+        : [],
+    );
   const cached = unstable_cache(
     async (): Promise<readonly PublicProject[]> => {
       const url = new URL(`${cmsApiUrl().replace(/\/$/, '')}/projects`);

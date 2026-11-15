@@ -18,7 +18,7 @@ export function SiteFooter() {
         <FooterNav heading="Company" items={FOOTER_COMPANY_NAV} />
         <FooterNav heading="Policies" items={FOOTER_POLICY_NAV} />
         <div>
-          <h2 className="text-caption font-semibold tracking-[0.12em] text-heading uppercase">
+          <h2 className="text-caption font-semibold tracking-[0.12em] text-foreground uppercase">
             Contact
           </h2>
           <AppLink
@@ -47,7 +47,7 @@ function FooterNav({
 }) {
   return (
     <nav aria-label={heading}>
-      <h2 className="text-caption font-semibold tracking-[0.12em] text-heading uppercase">
+      <h2 className="text-caption font-semibold tracking-[0.12em] text-foreground uppercase">
         {heading}
       </h2>
       <ul className="mt-3 list-none space-y-1 p-0">

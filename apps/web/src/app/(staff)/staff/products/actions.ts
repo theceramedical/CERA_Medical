@@ -7,6 +7,7 @@ import { getSession } from '../../../../lib/auth/session.ts';
 import { rolesIncludeStaff } from '../../../../lib/auth/staff-roles.ts';
 import {
   createCatalogueDraft,
+  deleteCatalogueDraft,
   getCatalogueEntry,
   publishCatalogueEntry,
   saveCatalogueDraft,
@@ -140,13 +141,27 @@ export async function saveProduct(formData: FormData): Promise<void> {
   );
 
   if (text(formData, 'intent') === 'publish') {
-    await publishCatalogueEntry(db, nextDraft.sku, session.email);
+    const result = await publishCatalogueEntry(db, nextDraft.sku, session.email);
     refresh(nextDraft.sku);
-    redirect(`/staff/products/${encodeURIComponent(nextDraft.sku.toLowerCase())}?saved=published`);
+    redirect(
+      `/staff/products/${encodeURIComponent(nextDraft.sku.toLowerCase())}${
+        result === 'published' ? '?saved=published' : '?error=incomplete'
+      }`,
+    );
   }
 
   refresh(nextDraft.sku);
   redirect(`/staff/products/${encodeURIComponent(nextDraft.sku.toLowerCase())}?saved=draft`);
+}
+
+export async function deleteDraft(formData: FormData): Promise<void> {
+  await requireWriter();
+  const sku = text(formData, 'sku');
+  const db = await getCloudflareDatabase();
+  if (db === null) redirect('/staff/products?error=unavailable');
+  const deleted = await deleteCatalogueDraft(db, sku);
+  refresh(sku);
+  redirect(deleted ? '/staff/products?saved=deleted' : '/staff/products?error=published_delete');
 }
 
 export async function unpublishProduct(formData: FormData): Promise<void> {

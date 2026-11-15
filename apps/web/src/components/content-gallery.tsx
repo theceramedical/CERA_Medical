@@ -37,7 +37,7 @@ export function ContentGallery({
               />
             </a>
             {image.alt ? (
-              <figcaption className="border-t border-border p-4 text-body-sm text-copy-muted">
+              <figcaption className="border-t border-border p-4 text-body-sm text-muted">
                 {image.alt}
               </figcaption>
             ) : null}

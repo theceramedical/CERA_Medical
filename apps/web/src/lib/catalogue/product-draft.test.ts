@@ -6,6 +6,7 @@ import {
   draftFromCatalogProduct,
   draftToCatalogProduct,
   emptyProductDraft,
+  isDraftPublishable,
   parseProductDraft,
   priceInputToMinor,
   priceMinorToInput,
@@ -40,9 +41,11 @@ describe('product draft validation', () => {
     expect(parseProductDraft(JSON.stringify({ ...validDraft, sku: 'CR MOL/1' }))).toBeNull();
   });
 
-  it('requires a title, a description and a known category', () => {
+  it('requires a title and a known category, but lets a draft start without copy', () => {
     expect(parseProductDraft(JSON.stringify({ ...validDraft, title: '  ' }))).toBeNull();
-    expect(parseProductDraft(JSON.stringify({ ...validDraft, description: '' }))).toBeNull();
+    expect(parseProductDraft(JSON.stringify({ ...validDraft, description: '' }))?.description).toBe(
+      '',
+    );
     expect(parseProductDraft(JSON.stringify({ ...validDraft, category: 'wellness' }))).toBeNull();
   });
 
@@ -58,6 +61,18 @@ describe('product draft validation', () => {
   it('survives malformed JSON without throwing', () => {
     expect(parseProductDraft('{not json')).toBeNull();
     expect(parseProductDraft('null')).toBeNull();
+  });
+
+  it('can read back the empty draft that a new product starts with', () => {
+    const draft = emptyProductDraft('CR-NEW-2', 'A new product');
+    expect(parseProductDraft(JSON.stringify(draft))).toEqual(draft);
+  });
+});
+
+describe('publish readiness', () => {
+  it('needs finished copy, not just a title', () => {
+    expect(isDraftPublishable(validDraft as ProductDraft)).toBe(true);
+    expect(isDraftPublishable(emptyProductDraft('CR-NEW-2', 'A new product'))).toBe(false);
   });
 });
 

@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, ExternalLink, ShieldCheck } from 'lucide-reac
 
 import { FacilityMedia } from '../facility-media.tsx';
 import { LabMouseIcon } from '../icons/lab-mouse-icon.tsx';
-import { AppButtonLink } from '../link.tsx';
+import { AppButtonLink, AppLink } from '../link.tsx';
 
 import type { PublicProject, ProjectStatus } from '../../lib/projects/listPublishedProjects.ts';
 
@@ -20,7 +20,7 @@ function ProjectCard({ project }: { readonly project: PublicProject }) {
   return (
     <li
       id={project.slug}
-      className="scroll-mt-28 flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs transition-all hover:border-primary/40 hover:shadow-card"
+      className="scroll-mt-28 flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs transition-all hover:border-primary/40 hover:shadow-md"
     >
       {/* Top category stripe */}
       <div
@@ -41,7 +41,7 @@ function ProjectCard({ project }: { readonly project: PublicProject }) {
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-border bg-surface-tint px-3 py-1 text-caption font-semibold text-heading">
+          <span className="rounded-full border border-border bg-surface-tint px-3 py-1 text-caption font-semibold text-foreground">
             {project.category}
           </span>
 
@@ -64,7 +64,7 @@ function ProjectCard({ project }: { readonly project: PublicProject }) {
         </div>
 
         <Heading level={3} size="h4">
-          {project.title}
+          <AppLink href={`/projects/${project.slug}`}>{project.title}</AppLink>
         </Heading>
 
         <Text tone="muted" className="mt-3 flex-1 text-body-sm leading-relaxed">
@@ -170,14 +170,14 @@ export function ProjectsIndex({ projects }: { readonly projects: readonly Public
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#running"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-heading no-underline transition-colors hover:border-primary hover:text-primary"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-foreground no-underline transition-colors hover:border-primary hover:text-primary"
             >
               <LabMouseIcon size={14} className="text-primary" />
               Running projects ({runningCount})
             </a>
             <a
               href="#completed"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-heading no-underline transition-colors hover:border-accent hover:text-accent"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-foreground no-underline transition-colors hover:border-accent hover:text-accent"
             >
               <CheckCircle2 size={14} className="text-accent" />
               Completed projects ({completedCount})
@@ -202,7 +202,7 @@ export function ProjectsIndex({ projects }: { readonly projects: readonly Public
         </div>
 
         {/* Study Scoping Action Banner */}
-        <div className="mt-16 rounded-2xl border border-primary/25 bg-gradient-to-r from-surface to-surface-tint p-5 sm:p-10 shadow-card">
+        <div className="mt-16 rounded-2xl border border-primary/25 bg-gradient-to-r from-surface to-surface-tint p-5 sm:p-10 shadow-md">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-2xl">
               <div className="flex items-center gap-2 text-eyebrow font-semibold tracking-wider text-primary uppercase">

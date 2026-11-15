@@ -46,23 +46,31 @@ export function ArticleDetailBody({
   readonly body: unknown;
 }) {
   const teaser = HOMEPAGE_ARTICLES.find((item) => item.slug === slug);
+  const category =
+    typeof body === 'object' &&
+    body !== null &&
+    'category' in body &&
+    typeof body.category === 'string'
+      ? body.category
+      : teaser?.category;
   const extended = extendedArticleSections(slug);
   const thin = lexicalParagraphCount(body) < 4;
-  const showExtended = extended !== undefined && thin;
+  const managed = typeof body === 'object' && body !== null && 'managed' in body;
+  const showExtended = !managed && extended !== undefined && thin;
 
   return (
     <article className="mx-auto max-w-site px-6 py-12 md:px-10 lg:py-16">
       <div className="grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-8">
-          {teaser ? (
+          {category ? (
             <Text
               size="eyebrow"
               className="mb-4 inline-flex rounded-full border border-border bg-surface-tint px-3 py-1 font-semibold text-accent uppercase"
             >
-              {teaser.category}
+              {category}
             </Text>
           ) : null}
-          <div className="prose-cera rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8">
+          <div className="prose-cera rounded-lg border border-border bg-surface p-6 shadow-md sm:p-8">
             {showExtended ? <ExtendedSections sections={extended} /> : <RichText body={body} />}
             {showExtended && lexicalParagraphCount(body) > 0 ? (
               <div className="mt-10 border-t border-border pt-8">
@@ -76,7 +84,7 @@ export function ArticleDetailBody({
         </div>
         <aside className="lg:col-span-4">
           <div className="sticky top-24 space-y-6">
-            <div className="rounded-lg border border-border bg-surface-tint p-6 shadow-card">
+            <div className="rounded-lg border border-border bg-surface-tint p-6 shadow-md">
               <Heading level={2} size="h4">
                 Discuss this topic
               </Heading>

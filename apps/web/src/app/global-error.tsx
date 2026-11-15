@@ -29,7 +29,7 @@ export default function GlobalError() {
         <main className="mx-auto flex min-h-dvh max-w-measure flex-col items-center justify-center px-6 text-center">
           {/* A real `h1`. This is the whole document, so it needs a top-level heading or a screen
               reader user has nothing to orient by on the one page that most needs explaining. */}
-          <h1 className="text-h2 text-heading">Something went wrong</h1>
+          <h1 className="text-h2 text-foreground">Something went wrong</h1>
 
           <p className="mt-4 text-body-lg text-muted">
             The site could not be loaded. Reloading the page usually resolves it.

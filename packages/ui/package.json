@@ -11,6 +11,7 @@
     "./styles/theme.css": "./src/styles/theme.css",
     "./cn": "./src/cn.ts",
     "./tokens": "./src/tokens.ts",
+    "./tokens-shared": "./src/tokens-shared.ts",
     "./contrast": "./src/contrast.ts",
     "./pairings": "./src/pairings.ts",
     "./typography": "./src/typography.tsx",

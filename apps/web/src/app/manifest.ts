@@ -1,4 +1,5 @@
-import { readColorTokens } from '@cera/ui/tokens';
+import themeCss from '@cera/ui/styles/theme.css?raw';
+import { parseColorTokens } from '@cera/ui/tokens-shared';
 
 import type { MetadataRoute } from 'next';
 
@@ -21,15 +22,20 @@ import type { MetadataRoute } from 'next';
  * use to it - it needs literal hex. Writing the hex here would put two colour values outside the token
  * file, which is the thing `no-raw-color` exists to prevent and which the rule correctly flagged.
  *
- * So the values are parsed from the stylesheet at request time by the same reader the design preview
- * uses. That makes `theme.css` the only place either colour is written, and it means a palette change
- * reaches the home-screen icon rather than leaving it a shade behind forever.
+ * So the values are parsed from the stylesheet by the same reader the design preview
+ * uses. That makes `theme.css` the only place either colour is written, and it means a
+ * palette change reaches the home-screen icon rather than leaving it a shade behind forever.
+ *
+ * The stylesheet arrives as text through a `?raw` import, not through `node:fs`: this route
+ * is rendered on a Worker, where there is no file to read. The first version of this file
+ * did read the file, and the manifest was a 500 in production and nowhere else - a failure
+ * only the deployed site could show.
  *
  * It throws on a missing token rather than substituting a default: a manifest with the wrong theme
  * colour is barely noticeable, so nothing would ever surface the omission.
  */
 function manifestColor(token: string): string {
-  const value = readColorTokens().get(token);
+  const value = parseColorTokens(themeCss).get(token);
 
   if (value === undefined) {
     throw new Error(`theme.css declares no --color-${token}, which the web manifest needs`);

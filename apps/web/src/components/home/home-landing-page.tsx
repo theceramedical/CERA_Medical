@@ -41,6 +41,8 @@ export interface HomeLandingCopy {
       readonly title: string;
       readonly description: string;
       readonly href: string;
+      readonly imageUrl?: string;
+      readonly imageAlt?: string;
       readonly chips: readonly { readonly label: string; readonly href: string }[];
     }[];
   };
@@ -291,28 +293,28 @@ export function HomeLandingPage({
                 </span>
                 <AppLink
                   href="/projects#methamphetamine-induced-neurotoxicity"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[0.75rem] font-semibold text-heading no-underline transition-colors hover:border-primary hover:bg-primary-50 hover:text-primary"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[0.75rem] font-semibold text-foreground no-underline transition-colors hover:border-primary hover:bg-primary-50 hover:text-primary"
                 >
                   <LabMouseIcon size={13} className="text-primary" />
                   Methamphetamine Neurotoxicity (Mouse Model)
                 </AppLink>
                 <AppLink
                   href="/projects#morphine-dependence"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[0.75rem] font-semibold text-heading no-underline transition-colors hover:border-primary hover:bg-primary-50 hover:text-primary"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[0.75rem] font-semibold text-foreground no-underline transition-colors hover:border-primary hover:bg-primary-50 hover:text-primary"
                 >
                   <LabMouseIcon size={13} className="text-primary" />
                   Morphine Dependence & Withdrawal
                 </AppLink>
                 <AppLink
                   href="/projects#social-isolation-stress"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[0.75rem] font-semibold text-heading no-underline transition-colors hover:border-primary hover:bg-primary-50 hover:text-primary"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[0.75rem] font-semibold text-foreground no-underline transition-colors hover:border-primary hover:bg-primary-50 hover:text-primary"
                 >
                   <LabMouseIcon size={13} className="text-primary" />
                   Social Isolation Stress
                 </AppLink>
                 <AppLink
                   href="/projects#natural-products-in-glioblastoma"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[0.75rem] font-semibold text-heading no-underline transition-colors hover:border-primary hover:bg-primary-50 hover:text-primary"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[0.75rem] font-semibold text-foreground no-underline transition-colors hover:border-primary hover:bg-primary-50 hover:text-primary"
                 >
                   <Dna size={13} className="text-accent" />
                   Glioblastoma Therapeutics
@@ -327,7 +329,7 @@ export function HomeLandingPage({
                   <LabMouseIcon size={17} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-caption font-semibold text-heading">In Vivo Models</div>
+                  <div className="text-caption font-semibold text-foreground">In Vivo Models</div>
                   <div className="truncate text-[0.72rem] text-muted">Mice & Rodents</div>
                 </div>
               </div>
@@ -336,7 +338,7 @@ export function HomeLandingPage({
                   <Microscope size={17} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-caption font-semibold text-heading">Molecular Lab</div>
+                  <div className="text-caption font-semibold text-foreground">Molecular Lab</div>
                   <div className="truncate text-[0.72rem] text-muted">Sanger & RT-qPCR</div>
                 </div>
               </div>
@@ -345,7 +347,7 @@ export function HomeLandingPage({
                   <Cpu size={17} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-caption font-semibold text-heading">Tesla V100 GPU</div>
+                  <div className="text-caption font-semibold text-foreground">Tesla V100 GPU</div>
                   <div className="truncate text-[0.72rem] text-muted">In Silico Dynamics</div>
                 </div>
               </div>
@@ -354,7 +356,7 @@ export function HomeLandingPage({
                   <Building2 size={17} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-caption font-semibold text-heading">SECP Registered</div>
+                  <div className="text-caption font-semibold text-foreground">SECP Registered</div>
                   <div className="truncate text-[0.72rem] text-muted">PAF-IAST Haripur</div>
                 </div>
               </div>
@@ -391,7 +393,7 @@ export function HomeLandingPage({
                   <LabMouseIcon size={18} />
                 </div>
                 <div>
-                  <div className="text-caption font-bold tracking-tight text-heading">
+                  <div className="text-caption font-bold tracking-tight text-foreground">
                     CERA Vivarium & Research Core
                   </div>
                   <div className="text-[0.68rem] text-muted">Haripur, Pakistan • PAF-IAST</div>
@@ -412,7 +414,7 @@ export function HomeLandingPage({
                     <span className="flex size-7 items-center justify-center rounded-md bg-primary-50 text-primary">
                       <LabMouseIcon size={16} />
                     </span>
-                    <span className="text-caption font-bold text-heading">
+                    <span className="text-caption font-bold text-foreground">
                       In Vivo Vivarium & Rodent Facility
                     </span>
                   </div>
@@ -440,7 +442,7 @@ export function HomeLandingPage({
                     <span className="flex size-7 items-center justify-center rounded-md bg-teal-50 text-accent">
                       <Microscope size={16} />
                     </span>
-                    <span className="text-caption font-bold text-heading">
+                    <span className="text-caption font-bold text-foreground">
                       Genomics & Histology Core
                     </span>
                   </div>
@@ -468,7 +470,7 @@ export function HomeLandingPage({
                     <span className="flex size-7 items-center justify-center rounded-md bg-primary-50 text-primary">
                       <Cpu size={16} />
                     </span>
-                    <span className="text-caption font-bold text-heading">
+                    <span className="text-caption font-bold text-foreground">
                       NVIDIA Tesla V100 Compute
                     </span>
                   </div>
@@ -492,7 +494,7 @@ export function HomeLandingPage({
 
             {/* Bottom Guarantee Banner */}
             <div className="mt-4 flex flex-col sm:flex-row gap-2 sm:items-center justify-between rounded-lg bg-surface-tint p-3 text-[0.72rem]">
-              <span className="flex items-center gap-1.5 font-semibold text-heading">
+              <span className="flex items-center gap-1.5 font-semibold text-foreground">
                 <ShieldCheck size={15} className="text-primary" />
                 SECP Registered & Documented Methods
               </span>

@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation';
 
 import { AppLink } from '../../../../../components/link.tsx';
 import { PageHeader } from '../../../../../components/page-header.tsx';
+import { PendingSubmitButton } from '../../../../../components/pending-submit-button.tsx';
 import { getSession } from '../../../../../lib/auth/session.ts';
 import { rolesIncludeStaff } from '../../../../../lib/auth/staff-roles.ts';
 import { getCatalogueEntry } from '../../../../../lib/catalogue/catalogue-store.ts';
@@ -14,7 +15,7 @@ import {
   PRODUCT_AVAILABILITY_LABELS,
 } from '../../../../../lib/catalogue/product-draft.ts';
 import { getCloudflareDatabase } from '../../../../../lib/cloudflare/runtime.ts';
-import { saveProduct, unpublishProduct } from '../actions.ts';
+import { deleteDraft, saveProduct, unpublishProduct } from '../actions.ts';
 
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -30,6 +31,7 @@ const SAVED_MESSAGES: Readonly<Record<string, string>> = {
 
 const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   exists: 'That SKU already exists.',
+  incomplete: 'Add a title and a description before publishing. The draft was saved.',
   invalid: 'Check the required fields and the price, then save again.',
   invalid_image: 'Use a JPEG, PNG, WebP or AVIF image under 8 MB.',
 };
@@ -120,11 +122,14 @@ export default async function StaffProductEditorPage({
               />
             </Field>
 
-            <Field label="Description" htmlFor="description">
+            <Field
+              label="Description"
+              htmlFor="description"
+              hint="Required before publishing. You can save a draft without it."
+            >
               <textarea
                 id="description"
                 name="description"
-                required
                 rows={6}
                 maxLength={4000}
                 defaultValue={draft.description}
@@ -254,7 +259,7 @@ export default async function StaffProductEditorPage({
 
           <aside className="flex flex-col gap-6">
             <div className="rounded-lg border border-border bg-surface p-5">
-              <h2 className="text-base font-semibold text-heading">Photography</h2>
+              <h2 className="text-base font-semibold text-foreground">Photography</h2>
               {draft.imageUrl === null ? (
                 <div className="mt-3 flex aspect-[16/10] items-center justify-center rounded-md border border-dashed border-border bg-surface-subtle text-muted">
                   <ImageUp size={26} aria-hidden="true" />
@@ -288,22 +293,22 @@ export default async function StaffProductEditorPage({
             </div>
 
             <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
-              <button
-                type="submit"
+              <PendingSubmitButton
+                pendingLabel="Publishing…"
                 name="intent"
                 value="publish"
-                className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-4 text-button font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-4 text-button font-semibold text-on-primary transition-colors hover:bg-primary-hover"
               >
                 Save and publish
-              </button>
-              <button
-                type="submit"
+              </PendingSubmitButton>
+              <PendingSubmitButton
+                pendingLabel="Saving draft…"
                 name="intent"
                 value="draft"
                 className="inline-flex h-11 items-center justify-center rounded-md border border-border bg-surface px-4 text-button font-semibold text-copy transition-colors hover:bg-surface-subtle"
               >
                 Save draft
-              </button>
+              </PendingSubmitButton>
             </div>
           </aside>
         </form>
@@ -311,17 +316,31 @@ export default async function StaffProductEditorPage({
         {entry.status === 'published' ? (
           <form action={unpublishProduct} className="mt-6">
             <input type="hidden" name="sku" value={entry.sku} />
-            <button
-              type="submit"
+            <PendingSubmitButton
+              pendingLabel="Unpublishing…"
               className="inline-flex h-10 items-center justify-center rounded-md border border-border px-4 text-button font-semibold text-danger-700 transition-colors hover:bg-danger-50"
             >
               Unpublish
-            </button>
+            </PendingSubmitButton>
             <Text size="caption" tone="muted" className="mt-2 block">
               Unpublishing removes this product from the public catalogue immediately.
             </Text>
           </form>
-        ) : null}
+        ) : (
+          <form action={deleteDraft} className="mt-6">
+            <input type="hidden" name="sku" value={entry.sku} />
+            <PendingSubmitButton
+              pendingLabel="Deleting draft…"
+              className="inline-flex h-10 items-center justify-center rounded-md border border-border px-4 text-button font-semibold text-danger-700 transition-colors hover:bg-danger-50"
+            >
+              Delete draft
+            </PendingSubmitButton>
+            <Text size="caption" tone="muted" className="mt-2 block">
+              Removes this unpublished product. A seeded catalogue product returns to its original
+              copy.
+            </Text>
+          </form>
+        )}
       </div>
     </>
   );

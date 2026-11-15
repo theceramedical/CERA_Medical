@@ -41,7 +41,7 @@ export default function FaqsPage() {
         <div className="space-y-4">
           {APPROVED_FAQS.map((item) => (
             <details key={item.question} className="group border border-border bg-surface">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
                 {item.question}
                 <span
                   aria-hidden="true"
