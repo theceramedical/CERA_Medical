@@ -2,6 +2,10 @@ import { Heading, Text } from '@cera/ui/typography';
 import { Mail, MapPin } from 'lucide-react';
 
 import { EnquiryForm } from '../enquiry-form.client.tsx';
+import {
+  SukooonBottomSignatureAndFloatingCta,
+  SukooonQualityStandardsStrip,
+} from '../home/sukooon-frontpage.client.tsx';
 
 import type { EnquiryFormProps } from '../enquiry-form.client.tsx';
 import type { ReactNode } from 'react';
@@ -79,6 +83,9 @@ export function ContactScoping({
           </aside>
         </div>
       </section>
+
+      <SukooonQualityStandardsStrip />
+      <SukooonBottomSignatureAndFloatingCta hideBanner />
     </>
   );
 }

@@ -29,7 +29,7 @@ test('homepage hero fits a mobile viewport', async ({ page }) => {
   await page.goto('/');
   const hero = page.locator('section[aria-labelledby="home-heading"]');
   await expect(hero.locator('#home-heading')).toBeVisible();
-  await expect(hero.getByRole('link', { name: 'Explore Services' })).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'Explore products' })).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Make an Enquiry' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
@@ -39,7 +39,7 @@ test('all landing sections fit responsive viewports and their images load', asyn
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
     const sections = page.locator('main > section');
-    await expect(sections).toHaveCount(6);
+    await expect(sections).toHaveCount(5);
     for (const section of await sections.all()) {
       await section.scrollIntoViewIfNeeded();
       await expect(section.getByRole('heading').first()).toBeVisible();

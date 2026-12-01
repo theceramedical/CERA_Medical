@@ -50,11 +50,12 @@ export async function fetchCart(cookieHeader?: string | null): Promise<Cart> {
 }
 
 export async function addCartLine(slug: string, quantity = 1): Promise<Cart> {
+  const normalizedSlug = slug.trim().toUpperCase();
   const response = await fetch(cartUrl('/v1/cart/lines'), {
     method: 'POST',
     credentials: 'include',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ slug, quantity }),
+    body: JSON.stringify({ slug: normalizedSlug, quantity }),
   });
   if (!response.ok) {
     let code = 'add_failed';
@@ -78,15 +79,16 @@ export async function addCartLine(slug: string, quantity = 1): Promise<Cart> {
 
 /** Confirm the new line survives a fresh read before reporting that it was added. */
 export async function addVerifiedCartLine(slug: string, quantity = 1): Promise<Cart> {
-  const added = await addCartLine(slug, quantity);
+  const normalizedSlug = slug.trim().toUpperCase();
+  const added = await addCartLine(normalizedSlug, quantity);
   if (!isCheckoutCurrency(added)) throw new Error('cart_currency_mismatch');
   const persisted = await fetchCart();
   if (!isCheckoutCurrency(persisted)) throw new Error('cart_currency_mismatch');
   const addedQuantity = added.lines
-    .filter((line) => line.slug === slug)
+    .filter((line) => line.slug.toUpperCase() === normalizedSlug)
     .reduce((total, line) => total + line.quantity, 0);
   const persistedQuantity = persisted.lines
-    .filter((line) => line.slug === slug)
+    .filter((line) => line.slug.toUpperCase() === normalizedSlug)
     .reduce((total, line) => total + line.quantity, 0);
   if (persistedQuantity < addedQuantity) {
     throw new Error('cart_not_saved');

@@ -1,6 +1,11 @@
 import { Heading, Text } from '@cera/ui/typography';
 import { ArrowRight, BarChart3, Microscope } from 'lucide-react';
 
+import {
+  SukooonBottomSignatureAndFloatingCta,
+  SukooonQualityStandardsStrip,
+  SukooonReviewsAndParallaxSection,
+} from '../home/sukooon-frontpage.client.tsx';
 import { LabMouseIcon } from '../icons/lab-mouse-icon.tsx';
 import { AppButtonLink, AppLink } from '../link.tsx';
 
@@ -172,6 +177,10 @@ export function ServicePortfolio({
           })}
         </ul>
       </div>
+
+      <SukooonQualityStandardsStrip />
+      <SukooonReviewsAndParallaxSection />
+      <SukooonBottomSignatureAndFloatingCta hideBanner />
     </>
   );
 }

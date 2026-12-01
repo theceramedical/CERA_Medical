@@ -2,7 +2,12 @@ import { Heading, Text } from '@cera/ui/typography';
 
 import type { ContentDocument } from '@cera/contracts';
 
-import { AppLink } from '../link.tsx';
+import {
+  SukooonBottomSignatureAndFloatingCta,
+  SukooonQualityStandardsStrip,
+  SukooonSectionHeader,
+} from '../home/sukooon-frontpage.client.tsx';
+import { AppButtonLink, AppLink } from '../link.tsx';
 import { TeamSection } from '../team-section.tsx';
 
 /**
@@ -313,6 +318,65 @@ export function AboutProfile({ teamDocument }: { readonly teamDocument?: Content
           </ul>
         </div>
       </section>
+
+      {/* Sukooon Founder & Scientific Director Note + Accreditations */}
+      <section className="border-b border-border bg-surface py-12 md:py-16">
+        <div className="mx-auto max-w-site px-4 sm:px-6 md:px-10">
+          <SukooonSectionHeader
+            id="founder-note-heading"
+            heading="A Note From Our Scientific Leadership"
+            subheading="From Botanical Wellness Formulations to High-Throughput Preclinical & Molecular Research"
+            sticker="Lead"
+          />
+          <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-surface-subtle p-6 shadow-xs sm:p-8">
+            <p className="text-body-lg italic leading-relaxed text-copy">
+              “At CERA Medical, we bridge traditional botanical wellness with rigorous biomedical
+              verification. Every natural oil blend, molecular master mix, and preclinical study is
+              governed by written protocols, analytical balance precision, and institutional ethics
+              at PAF-IAST Haripur.”
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <div>
+                <p className="text-body-sm font-extrabold text-foreground">
+                  Dr. Muhammad Imran Khan &amp; CERA Principal Investigators
+                </p>
+                <p className="text-caption text-muted">
+                  Department of Biomedical Sciences, PAF-IAST • Haripur, Pakistan
+                </p>
+              </div>
+              <span className="rounded-full bg-teal-50 px-3 py-1 text-caption font-bold text-accent-hover">
+                SECP &amp; IAEC Accredited
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Sukooon Quality Standards Carousel Strip */}
+      <SukooonQualityStandardsStrip />
+
+      {/* Sukooon Join Our Community CTA */}
+      <section className="bg-primary-950 py-14 text-center text-on-primary">
+        <div className="mx-auto max-w-site px-4 sm:px-6 md:px-10">
+          <Heading level={2} size="h2" className="text-on-primary">
+            Join Our Wellness &amp; Research Community
+          </Heading>
+          <Text size="body-lg" className="mx-auto mt-3 max-w-2xl text-on-primary/85">
+            Partner with a team committed to natural wellness, reproducible laboratory quality, and
+            publication-ready biomedical science across Pakistan and beyond.
+          </Text>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <AppButtonLink href="/products" variant="on-dark" size="md">
+              Explore Products &amp; Bundles
+            </AppButtonLink>
+            <AppButtonLink href="/contact#contact-form" variant="accent" size="md">
+              Contact Our Lab Team
+            </AppButtonLink>
+          </div>
+        </div>
+      </section>
+
+      <SukooonBottomSignatureAndFloatingCta hideBanner />
     </>
   );
 }

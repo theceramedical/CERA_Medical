@@ -1,5 +1,4 @@
 import type { ContentDocument } from '@cera/contracts';
-import type { PublicProduct } from '@cera/contracts/projections';
 
 import { HomeLandingPage } from '../../components/home/home-landing-page.tsx';
 import {
@@ -12,16 +11,16 @@ import {
   organizationJsonLd,
   websiteJsonLd,
 } from '../../components/json-ld.tsx';
-import { VERIFIED_PORTFOLIO_PRODUCTS } from '../../content/products-catalog.ts';
-import { listPublicProducts } from '../../lib/catalogue/client.ts';
+import { storefrontProducts } from '../../lib/catalogue/merged-catalog-products.ts';
 import { getCurrentDocument } from '../../lib/cms/client.ts';
-import { serviceSections } from '../../lib/cms/content-draft.ts';
-import { liveContent } from '../../lib/cms/live-content.ts';
 import { getFeaturedProjects } from '../../lib/projects/getFeaturedProjects.ts';
 import { pageMetadata } from '../../lib/seo.ts';
 import { siteUrl } from '../../lib/site-url.ts';
 
 import type { Metadata } from 'next';
+
+// Homepage prices and availability follow the current D1 publication snapshots.
+export const dynamic = 'force-dynamic';
 
 type HomeBlock = Readonly<Record<string, unknown>> & { readonly blockType?: string };
 
@@ -115,7 +114,10 @@ function homeCopyFromDocument(document: ContentDocument | null): HomeLandingCopy
     },
     products: {
       ...base.products,
-      heading: field(products, 'heading') ?? base.products.heading,
+      heading:
+        field(products, 'heading') === 'Research Products'
+          ? 'Popular & Trending'
+          : (field(products, 'heading') ?? base.products.heading),
       body: field(products, 'body') ?? base.products.body,
     },
     howWeWork: {
@@ -155,65 +157,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const origin = siteUrl().origin;
-  const [projects, products, services] = await Promise.all([
+  const [projects, products, document] = await Promise.all([
     getFeaturedProjects(3),
-    listPublicProducts(),
-    liveContent('services'),
+    storefrontProducts(),
+    getCurrentDocument('page', 'home'),
   ]);
-  const copy = homeCopyFromDocument(null);
-  const publishedCopy =
-    services === null
-      ? copy
-      : {
-          ...copy,
-          services: {
-            ...copy.services,
-            groups: services.flatMap(({ published: p }, index) =>
-              p
-                ? [
-                    {
-                      number: String(index + 1).padStart(2, '0'),
-                      title: p.title,
-                      description: p.summary,
-                      href: `/services/${p.slug}`,
-                      ...(p.imageUrl ? { imageUrl: p.imageUrl, imageAlt: p.imageAlt } : {}),
-                      chips: serviceSections(p.body)
-                        .slice(0, 6)
-                        .map((s) => ({
-                          label: s.heading,
-                          href: `/services/${p.slug}#${s.anchor}`,
-                        })),
-                    },
-                  ]
-                : [],
-            ),
-          },
-        };
-
-  const apiItems = products.items;
-  const knownSkus = new Set(apiItems.map((p) => p.sku.toLowerCase()));
-  const fallbackProducts: PublicProduct[] = VERIFIED_PORTFOLIO_PRODUCTS.map((p) => ({
-    sku: p.sku,
-    title: p.title,
-    summary: p.description,
-    description: p.description,
-    displayPrice:
-      p.price ??
-      (p.listPriceMinor !== null
-        ? `PKR ${(p.listPriceMinor / 100).toLocaleString()}`
-        : 'Price on enquiry'),
-    availabilityText: p.inStock ? 'In stock • Dispatched from Haripur' : 'Price on enquiry',
-    listPriceMinor: p.listPriceMinor,
-    checkoutEnabled: p.checkoutEnabled ?? false,
-    enquiryEnabled: true,
-    imageUrl: p.imageUrl?.startsWith('http') ? p.imageUrl : null,
-  }));
-
-  const mergedProducts = [
-    ...apiItems,
-    ...fallbackProducts.filter((p) => !knownSkus.has(p.sku.toLowerCase())),
-  ];
-
   return (
     <>
       <JsonLd data={organizationJsonLd(origin)} />
@@ -221,8 +169,8 @@ export default async function HomePage() {
       <JsonLd data={medicalBusinessJsonLd(origin)} />
       <HomeLandingPage
         projects={projects}
-        products={mergedProducts.slice(0, 3)}
-        copy={publishedCopy}
+        products={products}
+        copy={homeCopyFromDocument(document)}
       />
     </>
   );

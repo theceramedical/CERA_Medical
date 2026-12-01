@@ -49,7 +49,7 @@ describe('public product listing', () => {
     expect(products.some((product) => product.sku === 'CR-MOL-1021')).toBe(false);
   });
 
-  it('does not expose wellness products even when the runtime catalogue contains them', async () => {
+  it('includes published wellness products in the storefront', async () => {
     listPublicProducts.mockResolvedValue({
       items: [
         {
@@ -64,7 +64,7 @@ describe('public product listing', () => {
     });
 
     const products = await listMergedCatalogProducts();
-    expect(products.some((candidate) => candidate.sku === 'CERA-WELL-01')).toBe(false);
+    expect(products.some((candidate) => candidate.sku === 'CERA-WELL-01')).toBe(true);
   });
 
   it('keeps missing research portfolio products enquiry-only without implying availability', () => {

@@ -41,6 +41,6 @@ describe('ProductPurchaseActions', () => {
     expect(markup).toContain('aria-label="Quantity for TEST-SKU"');
     expect(markup).toContain('min="1"');
     expect(markup).toContain('max="99"');
-    expect(markup).toContain('Add to cart');
+    expect(markup).toContain('Add to bag');
   });
 });

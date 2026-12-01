@@ -247,46 +247,91 @@ export async function deliverCloudflareIntegration(
   }
   try {
     const data = JSON.parse(payload) as {
-      reference: string;
+      reference?: string;
+      orderCode?: string;
       name: string;
       email: string;
       phone: string | null;
-      institution: string | null;
-      country: string | null;
-      serviceId: string;
-      message: string;
+      institution?: string | null;
+      country?: string | null;
+      serviceId?: string;
+      message?: string;
+      shippingAddress?: string;
+      shippingCity?: string;
+      totalPkr?: string;
+      itemsSummary?: string;
     };
-    if (channel === 'resend.enquiry_ack' || channel === 'resend.enquiry_staff') {
+    if (
+      channel === 'resend.enquiry_ack' ||
+      channel === 'resend.enquiry_staff' ||
+      channel === 'resend.order_ack' ||
+      channel === 'resend.order_staff'
+    ) {
       const apiKey = process.env.RESEND_API_KEY;
       const from = process.env.RESEND_FROM_EMAIL;
-      const to = channel === 'resend.enquiry_staff' ? process.env.EMAIL_STAFF_ALERT_TO : data.email;
-      if (!apiKey || !from || !to) throw new Error('configuration_missing');
-      await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${apiKey}`,
-          'content-type': 'application/json',
-          'idempotency-key': `${id}:${channel}`,
-        },
-        body: JSON.stringify(
-          channel === 'resend.enquiry_staff'
-            ? {
-                from,
-                to: [to],
-                subject: `New CERA Medical enquiry: ${data.reference}`,
-                text: `Reference: ${data.reference}\nName: ${data.name}\nEmail: ${data.email}\nService: ${data.serviceId}\n\n${data.message}`,
-              }
-            : {
-                from,
-                to: [to],
-                subject: `CERA Medical enquiry received: ${data.reference}`,
-                text: `Hello ${data.name},\n\nWe received your enquiry (${data.reference}) about ${data.serviceId}. Our team will review it and contact you.\n\nCERA Medical`,
-              },
-        ),
-        signal: AbortSignal.timeout(8000),
-      }).then((response) => {
-        if (!response.ok) throw new Error(`resend_http_${response.status}`);
-      });
+      const isStaff = channel === 'resend.enquiry_staff' || channel === 'resend.order_staff';
+      const to = isStaff ? process.env.EMAIL_STAFF_ALERT_TO : data.email;
+      const isOrder = channel === 'resend.order_ack' || channel === 'resend.order_staff';
+      const refCode = data.orderCode ?? data.reference ?? id;
+
+      const subject = isOrder
+        ? isStaff
+          ? `New CERA Medical Order (COD): ${refCode} — ${data.totalPkr ?? ''}`
+          : `CERA Medical Order Confirmed: ${refCode}`
+        : isStaff
+          ? `New CERA Medical enquiry: ${refCode}`
+          : `CERA Medical enquiry received: ${refCode}`;
+
+      const textBody = isOrder
+        ? isStaff
+          ? `New Cash-on-Delivery Order Received!\n\nOrder Code: ${refCode}\nCustomer: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone ?? '—'}\nCity: ${data.shippingCity ?? '—'}\nAddress: ${data.shippingAddress ?? '—'}\nTotal: ${data.totalPkr ?? '—'}\n\nItems Ordered:\n${data.itemsSummary ?? '—'}\n\nManage & print courier slip at: https://www.ceramedical.org/staff/orders`
+          : `Hello ${data.name},\n\nThank you for your order with CERA Medical! Your Cash-on-Delivery order (${refCode}) has been received and queued for dispatch from our Haripur facility.\n\nOrder Total: ${data.totalPkr ?? '—'}\nDelivery Address: ${data.shippingAddress ?? '—'}\n\nItems:\n${data.itemsSummary ?? '—'}\n\nCERA Medical`
+        : isStaff
+          ? `Reference: ${refCode}\nName: ${data.name}\nEmail: ${data.email}\nService: ${data.serviceId ?? 'general'}\n\n${data.message ?? ''}`
+          : `Hello ${data.name},\n\nWe received your enquiry (${refCode}) about ${data.serviceId ?? 'our services'}. Our team will review it and contact you.\n\nCERA Medical`;
+
+      if (apiKey && from && to) {
+        await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${apiKey}`,
+            'content-type': 'application/json',
+            'idempotency-key': `${id}:${channel}`,
+          },
+          body: JSON.stringify({
+            from,
+            to: [to],
+            subject,
+            text: textBody,
+          }),
+          signal: AbortSignal.timeout(8000),
+        }).then((response) => {
+          if (!response.ok) throw new Error(`resend_http_${response.status}`);
+        });
+      } else if (isStaff && to) {
+        // When EMAIL_STAFF_ALERT_TO is configured in production but RESEND_API_KEY is not yet added,
+        // relay the admin notification directly to the staff Gmail address via FormSubmit AJAX.
+        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(to)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            _subject: subject,
+            reference: refCode,
+            customer_name: data.name,
+            customer_email: data.email,
+            customer_phone: data.phone ?? '—',
+            details: textBody,
+          }),
+          signal: AbortSignal.timeout(8000),
+        }).then((response) => {
+          if (!response.ok) throw new Error('configuration_missing');
+        });
+      } else {
+        throw new Error('configuration_missing');
+      }
     } else {
       throw new Error('unsupported_delivery_channel');
     }

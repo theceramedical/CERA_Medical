@@ -5,6 +5,10 @@ import { Heading, Text } from '@cera/ui/typography';
 import type { ContentDocument } from '@cera/contracts';
 
 import { postCoverAlt, postCoverSrc } from '../../lib/cms/post-cover.ts';
+import {
+  SukooonBottomSignatureAndFloatingCta,
+  SukooonQualityStandardsStrip,
+} from '../home/sukooon-frontpage.client.tsx';
 import { AppButtonLink, AppLink } from '../link.tsx';
 
 import { ArticleCoverImage } from './article-cover-image.tsx';
@@ -241,6 +245,9 @@ export function ArticlesIndex({
           </div>
         </section>
       ) : null}
+
+      <SukooonQualityStandardsStrip />
+      <SukooonBottomSignatureAndFloatingCta hideBanner />
     </>
   );
 }

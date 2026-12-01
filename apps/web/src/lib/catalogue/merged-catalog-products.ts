@@ -76,21 +76,31 @@ export function mergePortfolioDisplayProducts(
   const known = new Set(apiProducts.map((product) => product.sku.toLowerCase()));
   const portfolio = VERIFIED_PORTFOLIO_PRODUCTS.filter(
     (product) => !known.has(product.sku.toLowerCase()) && isPublicProduct(product),
-  ).map((product) => ({
-    ...product,
-    listPriceMinor: null,
-    checkoutEnabled: false,
-    price: 'Price on enquiry',
-    inStock: null,
-  }));
+  ).map((product) => {
+    const imageUrl = product.imageUrl ?? productMediaFor(product.sku)?.imageSrc;
+    return {
+      ...product,
+      ...(imageUrl ? { imageUrl } : {}),
+      listPriceMinor: null,
+      checkoutEnabled: false,
+      price: 'Price on enquiry',
+      inStock: null,
+    };
+  });
 
   return [...apiProducts, ...portfolio];
 }
 
 function isPublicProduct(product: Pick<CatalogProduct, 'sku' | 'title'>): boolean {
   return (
-    !product.sku.toUpperCase().startsWith('CERA-WELL-') &&
     product.sku.toUpperCase() !== 'CERA-GLIO-01' &&
     !product.title.toLowerCase().includes('authenticated human glioblastoma')
   );
+}
+
+/** Local preview includes approved reference products; D1 publication state is authoritative. */
+export async function storefrontProducts(): Promise<readonly CatalogProduct[]> {
+  const rows = await listMergedCatalogProducts();
+  const visible = (await getCloudflareDatabase()) ? rows : mergePortfolioDisplayProducts(rows);
+  return visible.filter(isPublicProduct);
 }

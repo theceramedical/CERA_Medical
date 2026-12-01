@@ -2,6 +2,10 @@ import { Heading, Text } from '@cera/ui/typography';
 import { ArrowRight, CheckCircle2, ExternalLink, ShieldCheck } from 'lucide-react';
 
 import { FacilityMedia } from '../facility-media.tsx';
+import {
+  SukooonBottomSignatureAndFloatingCta,
+  SukooonQualityStandardsStrip,
+} from '../home/sukooon-frontpage.client.tsx';
 import { LabMouseIcon } from '../icons/lab-mouse-icon.tsx';
 import { AppButtonLink, AppLink } from '../link.tsx';
 
@@ -186,7 +190,7 @@ export function ProjectsIndex({ projects }: { readonly projects: readonly Public
         </div>
       </header>
 
-      <main className="mx-auto max-w-site px-4 py-8 sm:px-6 sm:py-12 md:px-10 lg:py-16">
+      <div className="mx-auto max-w-site px-4 py-8 sm:px-6 sm:py-12 md:px-10 lg:py-16">
         <div id="running">
           <ProjectGroup
             status="Running"
@@ -232,7 +236,10 @@ export function ProjectsIndex({ projects }: { readonly projects: readonly Public
             </AppButtonLink>
           </div>
         </div>
-      </main>
+      </div>
+
+      <SukooonQualityStandardsStrip />
+      <SukooonBottomSignatureAndFloatingCta hideBanner />
     </>
   );
 }

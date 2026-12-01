@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { WELLNESS_PORTFOLIO_PRODUCTS } from '../../content/catalogue-products.ts';
 import { productCardMedia } from '../../content/product-card-media.ts';
 import {
   VERIFIED_PORTFOLIO_PRODUCTS,
@@ -62,7 +63,8 @@ function rowToEntry(row: CatalogueRow): CatalogueEntry | null {
  * source of truth: once a row exists in D1 it wins, including when it is a draft.
  */
 export async function ensureCatalogueSeeded(db: D1Database): Promise<void> {
-  for (const [index, product] of VERIFIED_PORTFOLIO_PRODUCTS.entries()) {
+  const allPortfolio = [...WELLNESS_PORTFOLIO_PRODUCTS, ...VERIFIED_PORTFOLIO_PRODUCTS];
+  for (const [index, product] of allPortfolio.entries()) {
     const draft = draftFromCatalogProduct(product);
     const json = JSON.stringify(draft);
     await db
@@ -153,15 +155,15 @@ export async function publishCatalogueEntry(
     .bind(updatedBy, sku)
     .run();
 
-  // `commerce_products` remains the cart's price authority. It is only written when a
-  // price exists; checkout stays off regardless of the catalogue's own state.
+  // `commerce_products` remains the cart's price authority. When a published product
+  // has a price, enable it for cart/checkout and keep its title & price in sync.
   if (entry.draft.priceMinor !== null) {
     await db
       .prepare(
         `INSERT INTO commerce_products (sku, title, price_minor, enabled, updated_at)
-         VALUES (?, ?, ?, 0, unixepoch())
+         VALUES (?, ?, ?, 1, unixepoch())
          ON CONFLICT(sku) DO UPDATE SET
-           title = excluded.title, price_minor = excluded.price_minor, updated_at = unixepoch()`,
+           title = excluded.title, price_minor = excluded.price_minor, enabled = 1, updated_at = unixepoch()`,
       )
       .bind(entry.draft.sku, entry.draft.title, entry.draft.priceMinor)
       .run();
@@ -194,6 +196,13 @@ export async function unpublishCatalogueEntry(
        WHERE lower(sku) = lower(?)`,
     )
     .bind(updatedBy, sku)
+    .run();
+
+  await db
+    .prepare(
+      'UPDATE commerce_products SET enabled = 0, updated_at = unixepoch() WHERE lower(sku) = lower(?)',
+    )
+    .bind(sku)
     .run();
 }
 

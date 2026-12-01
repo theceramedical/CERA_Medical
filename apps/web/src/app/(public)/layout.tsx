@@ -2,6 +2,7 @@ import { SkipLink } from '@cera/ui/skip-link';
 import { draftMode } from 'next/headers';
 
 import { LivePreview } from '../../components/live-preview.client.tsx';
+import { WhatsAppLink } from '../../components/products/storefront.tsx';
 import { SiteFooter } from '../../components/site-footer.tsx';
 import { SiteHeader } from '../../components/site-header.tsx';
 import { SiteJsonLd } from '../../components/site-json-ld.tsx';
@@ -65,6 +66,7 @@ export default async function PublicLayout({ children }: { readonly children: Re
       </main>
 
       <SiteFooter />
+      <WhatsAppLink />
     </div>
   );
 }

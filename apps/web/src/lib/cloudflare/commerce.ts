@@ -4,6 +4,7 @@ import {
   UpdateCartLineBodySchema,
 } from '@cera/contracts';
 
+import { deliverCloudflareIntegration } from './enquiries.ts';
 import { getCloudflareDatabase } from './runtime.ts';
 
 const CART_COOKIE = '__Host-cera_cart';
@@ -35,14 +36,18 @@ export async function handleCloudflareCart(
     } catch {
       return json({ error: 'invalid_cart_line' }, 400);
     }
-    const parsed = AddCartLineBodySchema.safeParse(raw);
+    const normalizedRaw =
+      raw !== null && typeof raw === 'object' && 'slug' in raw && typeof raw.slug === 'string'
+        ? { ...raw, slug: raw.slug.trim().toUpperCase() }
+        : raw;
+    const parsed = AddCartLineBodySchema.safeParse(normalizedRaw);
     if (!parsed.success) return json({ error: 'invalid_cart_line' }, 400);
     const product = await db
-      .prepare('SELECT sku FROM commerce_products WHERE sku = ? AND enabled = 1')
+      .prepare('SELECT sku FROM commerce_products WHERE lower(sku) = lower(?) AND enabled = 1')
       .bind(parsed.data.slug)
-      .first();
+      .first<{ sku: string }>();
     if (!product) return json({ error: 'product_unavailable' }, 404);
-    addLine = parsed.data;
+    addLine = { slug: product.sku, quantity: parsed.data.quantity };
   }
 
   let cartId = readCookie(request, CART_COOKIE);
@@ -228,6 +233,32 @@ export async function handleCloudflareCheckout(request: Request): Promise<Respon
   const orderId = crypto.randomUUID();
   const orderCode = `CERA-${new Date().toISOString().slice(2, 10).replaceAll('-', '')}-${crypto.randomUUID().slice(0, 12).toUpperCase()}`;
   const created = now();
+  const formattedAddress = [
+    address.streetLine1,
+    address.streetLine2,
+    address.city,
+    address.province,
+    address.postalCode,
+    parsed.data.countryCode,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const itemsSummary = items
+    .map(
+      (item) =>
+        `• ${item.quantity}x ${item.title} (${item.sku}) — PKR ${((item.price_minor * item.quantity) / 100).toLocaleString()}`,
+    )
+    .join('\n');
+  const orderEmailPayload = JSON.stringify({
+    orderCode,
+    name: parsed.data.fullName,
+    email: parsed.data.email.toLowerCase(),
+    phone: address.phoneNumber,
+    shippingCity: address.city,
+    shippingAddress: formattedAddress,
+    totalPkr: `PKR ${(total / 100).toLocaleString()}`,
+    itemsSummary,
+  });
   const statements = [
     db
       .prepare(
@@ -242,16 +273,7 @@ export async function handleCloudflareCheckout(request: Request): Promise<Respon
         parsed.data.fullName,
         parsed.data.email.toLowerCase(),
         address.phoneNumber,
-        [
-          address.streetLine1,
-          address.streetLine2,
-          address.city,
-          address.province,
-          address.postalCode,
-          parsed.data.countryCode,
-        ]
-          .filter(Boolean)
-          .join(', '),
+        formattedAddress,
         address.city,
         total,
         null,
@@ -292,9 +314,30 @@ export async function handleCloudflareCheckout(request: Request): Promise<Respon
         JSON.stringify({ paymentMethod: 'CASH_ON_DELIVERY', totalMinor: total }),
         created,
       ),
+    db
+      .prepare(
+        `INSERT INTO integration_deliveries (id, aggregate_type, aggregate_id, channel, payload_json) VALUES
+        (?, 'order', ?, 'resend.order_ack', ?), (?, 'order', ?, 'resend.order_staff', ?)`,
+      )
+      .bind(
+        crypto.randomUUID(),
+        orderId,
+        orderEmailPayload,
+        crypto.randomUUID(),
+        orderId,
+        orderEmailPayload,
+      ),
   ];
   try {
     await db.batch(statements);
+    await Promise.all([
+      deliverCloudflareIntegration(db, orderId, 'resend.order_ack', orderEmailPayload).catch(
+        () => undefined,
+      ),
+      deliverCloudflareIntegration(db, orderId, 'resend.order_staff', orderEmailPayload).catch(
+        () => undefined,
+      ),
+    ]);
     return json({ orderCode });
   } catch {
     // A concurrent retry can win the unique cart checkout; return its order instead of duplicating it.

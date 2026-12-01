@@ -52,13 +52,46 @@ export async function subscribeToNewsletter(request: Request): Promise<Response 
       return json({ error: 'rate_limited' }, 429);
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.RESEND_FROM_EMAIL;
-    const site = process.env.NEXT_PUBLIC_SITE_URL;
-    if (!apiKey || !from || !site) return json({ error: 'newsletter_unavailable' }, 503);
+    const site = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin;
+    const staffEmail = process.env.EMAIL_STAFF_ALERT_TO;
     const token = randomToken();
     const unsubscribeToken = randomToken();
     const tokenHash = await sha256(token);
     const unsubscribeHash = await sha256(unsubscribeToken);
     const now = Math.floor(Date.now() / 1000);
+
+    if (!apiKey || !from) {
+      await db
+        .prepare(
+          `INSERT INTO newsletter_subscriptions (email, confirmation_token_hash, unsubscribe_token_hash, expires_at, confirmed_at, unsubscribed_at, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, NULL, ?, ?) ON CONFLICT(email) DO UPDATE SET
+      confirmation_token_hash = excluded.confirmation_token_hash, unsubscribe_token_hash = excluded.unsubscribe_token_hash,
+      expires_at = excluded.expires_at, confirmed_at = COALESCE(newsletter_subscriptions.confirmed_at, excluded.confirmed_at), unsubscribed_at = NULL, updated_at = excluded.updated_at`,
+        )
+        .bind(email, tokenHash, unsubscribeHash, now + 86400, now, now, now)
+        .run();
+
+      if (staffEmail) {
+        try {
+          await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(staffEmail)}`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({
+              _subject: `New CERA Newsletter Subscriber: ${email}`,
+              _template: 'table',
+              subscriberEmail: email,
+              subscribedAt: new Date().toISOString(),
+            }),
+            signal: AbortSignal.timeout(5000),
+          });
+        } catch {
+          // Best-effort staff notification; subscriber is already persisted in D1.
+        }
+      }
+
+      return json({ accepted: true });
+    }
+
     const subscription = await db
       .prepare(
         `INSERT INTO newsletter_subscriptions (email, confirmation_token_hash, unsubscribe_token_hash, expires_at, confirmed_at, unsubscribed_at, created_at, updated_at)
