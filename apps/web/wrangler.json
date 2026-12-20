@@ -1,6 +1,7 @@
 {
-  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "cera-web",
+  "account_id": "38f5da2e1935f394ed678b151934737e",
   "compatibility_date": "2026-10-30",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
@@ -21,6 +22,7 @@
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://www.ceramedical.org",
     "NEXT_PUBLIC_CHECKOUT_ENABLED": "true",
+    "MAINTENANCE_MODE": "true",
     "CERA_WHATSAPP_NUMBER": "923409052244",
     "ENQUIRY_CONSENT_VERSION": "cera-brief-2026-10-03-v1",
     "CLOUDFLARE_ACCESS_TEAM_DOMAIN": "https://super-bush-de78.cloudflareaccess.com",

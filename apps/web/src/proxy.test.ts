@@ -271,6 +271,60 @@ describe('canonical host', () => {
   });
 });
 
+describe('maintenance mode', () => {
+  it('rewrites public pages to /maintenance with 503 and noindex headers', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.ceramedical.org');
+    vi.stubEnv('MAINTENANCE_MODE', 'true');
+    const request = new NextRequest('https://www.ceramedical.org/products', {
+      headers: { accept: 'text/html' },
+    });
+
+    const response = proxy(request);
+    expect(response.status).toBe(503);
+    expect(response.headers.get('x-middleware-rewrite')).toBe(
+      'https://www.ceramedical.org/maintenance',
+    );
+    expect(response.headers.get('retry-after')).toBe('3600');
+    expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect(response.headers.get('cache-control')).toBe('no-store, no-transform');
+    vi.unstubAllEnvs();
+  });
+
+  it('returns 503 JSON for public API routes during maintenance', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.ceramedical.org');
+    vi.stubEnv('MAINTENANCE_MODE', 'true');
+    const request = new NextRequest('https://www.ceramedical.org/v1/enquiries', {
+      method: 'POST',
+    });
+
+    const response = proxy(request);
+    expect(response.status).toBe(503);
+    expect(response.headers.get('retry-after')).toBe('3600');
+    expect(await response.json()).toMatchObject({ error: 'maintenance' });
+    vi.unstubAllEnvs();
+  });
+
+  it('keeps staff.ceramedical.org accessible during maintenance', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.ceramedical.org');
+    vi.stubEnv('MAINTENANCE_MODE', 'true');
+    const request = new NextRequest('https://staff.ceramedical.org/staff/orders', {
+      headers: { 'cf-access-jwt-assertion': 'signed-by-access' },
+    });
+
+    expect(proxy(request).status).toBe(200);
+    vi.unstubAllEnvs();
+  });
+
+  it('keeps static brand assets reachable for the maintenance page', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.ceramedical.org');
+    vi.stubEnv('MAINTENANCE_MODE', 'true');
+    const request = new NextRequest('https://www.ceramedical.org/images/cera-logo-lockup.png');
+
+    expect(proxy(request).status).toBe(200);
+    vi.unstubAllEnvs();
+  });
+});
+
 describe('matcher', () => {
   /** Reproduces Next's matching so the pattern is asserted rather than assumed. */
   const matches = (path: string): boolean =>

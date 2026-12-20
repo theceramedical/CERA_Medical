@@ -122,7 +122,11 @@ export function proxy(request: NextRequest): NextResponse {
   // injects a decoder script. That changes React's hydration input and the
   // injected script is correctly blocked by our nonce CSP. Cloudflare honors
   // no-transform and leaves the HTML untouched.
-  if (request.method === 'GET' && request.headers.get('accept')?.includes('text/html')) {
+  if (
+    request.method === 'GET' &&
+    request.headers.get('accept')?.includes('text/html') &&
+    !response.headers.has('cache-control')
+  ) {
     response.headers.set('cache-control', 'no-transform');
   }
   for (const [name, value] of Object.entries(STATIC_SECURITY_HEADERS)) {
@@ -145,6 +149,11 @@ function redirectOrContinue(request: NextRequest, requestHeaders: Headers): Next
   if (canonical !== null) return canonical;
 
   const pathname = normalisePath(request.nextUrl.pathname);
+
+  if (process.env.MAINTENANCE_MODE === 'true') {
+    const maintenanceResponse = maintenanceResponseFor(request, pathname, requestHeaders);
+    if (maintenanceResponse !== null) return maintenanceResponse;
+  }
 
   // Customer accounts and customer authentication have been retired. Send old bookmarks to the
   // public contact path rather than rendering dormant account pages or offering a dead sign-in.
@@ -194,6 +203,77 @@ function redirectOrContinue(request: NextRequest, requestHeaders: Headers): Next
   }
 
   return NextResponse.next({ request: { headers: requestHeaders } });
+}
+
+function maintenanceResponseFor(
+  request: NextRequest,
+  pathname: string,
+  requestHeaders: Headers,
+): NextResponse | null {
+  if (isStaffMaintenanceBypass(request, pathname) || isMaintenanceAssetPath(pathname)) {
+    return null;
+  }
+
+  const maintenanceHeaders = {
+    'cache-control': 'no-store, no-transform',
+    'retry-after': '3600',
+    'x-robots-tag': 'noindex, nofollow',
+  };
+
+  if (
+    pathname === '/api' ||
+    pathname.startsWith('/api/') ||
+    pathname === '/v1' ||
+    pathname.startsWith('/v1/')
+  ) {
+    return NextResponse.json(
+      {
+        error: 'maintenance',
+        message: 'CERA Medical is currently under scheduled maintenance.',
+      },
+      { status: 503, headers: maintenanceHeaders },
+    );
+  }
+
+  return NextResponse.rewrite(new URL('/maintenance', request.nextUrl.origin), {
+    status: 503,
+    request: { headers: requestHeaders },
+    headers: maintenanceHeaders,
+  });
+}
+
+function isStaffMaintenanceBypass(request: NextRequest, pathname: string): boolean {
+  if (
+    pathname === '/staff' ||
+    pathname.startsWith('/staff/') ||
+    pathname === '/api/staff' ||
+    pathname.startsWith('/api/staff/') ||
+    pathname === '/v1/ops' ||
+    pathname.startsWith('/v1/ops/')
+  ) {
+    return true;
+  }
+
+  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL;
+  if (configuredSite === undefined || configuredSite.length === 0) return false;
+
+  try {
+    const publicRootHostname = new URL(configuredSite).hostname.toLowerCase().replace(/^www\./, '');
+    const requestHostname = new URL(resolvePublicOrigin(request)).hostname.toLowerCase();
+    return requestHostname === `staff.${publicRootHostname}`;
+  } catch {
+    return false;
+  }
+}
+
+function isMaintenanceAssetPath(pathname: string): boolean {
+  return (
+    pathname.startsWith('/images/') ||
+    pathname.startsWith('/icons/') ||
+    pathname.startsWith('/media/') ||
+    pathname === '/icon-maskable.svg' ||
+    pathname === '/manifest.webmanifest'
+  );
 }
 
 /**
